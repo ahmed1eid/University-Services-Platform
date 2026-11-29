@@ -23,10 +23,13 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
   const [errors, setErrors] = useState([])
   const single = cfg.title.toLowerCase().replace(/s$/, '')
 
-useEffect(() => {
-  const d = dlg.current
-  if (!d.open) d.showModal()
-}, [])
+  useEffect(() => {
+    const d = dlg.current
+    if (!d.open) d.showModal()
+    return () => {
+      if (d.open) d.close()
+    }
+  }, [])
 
   const submit = async () => {
     const data = {}
