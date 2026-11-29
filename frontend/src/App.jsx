@@ -3,6 +3,8 @@ import { ROUTES, NAMES } from './schema.js'
 import * as api from './api.js'
 import ResourcePage from './components/ResourcePage.jsx'
 import EnrollmentsPage from './components/EnrollmentsPage.jsx'
+import Dashboard from './components/Dashboard.jsx'
+
 
 const currentPage = () => {
   const h = location.hash.slice(1)
@@ -44,9 +46,11 @@ export default function App() {
         </div>
       </aside>
       <main tabIndex={-1}>
-        {page === 'enrollments'
-          ? <EnrollmentsPage key={page + connKey} notify={notify} />
-          : <ResourcePage key={page + connKey} name={page} notify={notify} />}
+        {page === 'dashboard'
+ ? <Dashboard key={page + connKey} connKey={connKey} />
+  : page === 'enrollments'
+    ? <EnrollmentsPage key={page + connKey} notify={notify} />
+    : <ResourcePage key={page + connKey} name={page} notify={notify} />}
       </main>
       <div id="toast" role="status" aria-live="polite" className={toast ? 'show' + (toast.isErr ? ' err' : '') : ''}>{toast?.msg}</div>
     </div>
