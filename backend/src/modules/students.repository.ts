@@ -1,12 +1,12 @@
-import { query } from '../config/db';
-import { updateById, UpdateColumn } from './shared/CRUDS';
+import { query } from '../config/db.js';
+import { updateById, UpdateColumn } from './shared/CRUDS.js';
 import {
   StudentCourse,
   StudentDepartment,
   StudentDetails,
   StudentRow,
   UpdateStudentInput,
-} from '../types/students.types';
+} from '../types/students.types.js';
 
 function normalizeStudentRow(row: StudentRow): StudentRow {
   return {
@@ -123,6 +123,7 @@ export async function create(input: {
 
 export async function update(id: number, input: UpdateStudentInput): Promise<StudentRow | null> {
   const updates: UpdateColumn<'students'>[] = [];
+  if (input.full_name !== undefined) updates.push({ column: 'full_name', value: input.full_name });
   if (input.level !== undefined) updates.push({ column: 'level', value: input.level });
   if (input.gpa !== undefined) updates.push({ column: 'gpa', value: input.gpa });
   if (input.total_gpa !== undefined) {

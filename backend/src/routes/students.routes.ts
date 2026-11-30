@@ -5,7 +5,7 @@ import {
   getStudent,
   listStudents,
   updateStudent,
-} from '../controllers/students.controller';
+} from '../controllers/students.controller.js';
 
 const studentsRouter = Router();
 

@@ -5,7 +5,7 @@ import {
   getDepartment,
   listDepartments,
   updateDepartment,
-} from '../controllers/departments.controller';
+} from '../controllers/departments.controller.js';
 
 const departmentsRouter = Router();
 

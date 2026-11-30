@@ -1,12 +1,12 @@
-import { query } from '../config/db';
-import { updateById, UpdateColumn } from './shared/CRUDS';
+import { query } from '../config/db.js';
+import { updateById, UpdateColumn } from './shared/CRUDS.js';
 import {
   Department,
   DepartmentCourse,
   DepartmentDetails,
   DepartmentDoctor,
   UpdateDepartmentInput,
-} from '../types/departments.types';
+} from '../types/departments.types.js';
 
 export async function findAll(code?: string): Promise<Department[]> {
   const result = code

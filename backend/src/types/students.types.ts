@@ -46,6 +46,7 @@ export interface CreateStudentInput {
 }
 
 export interface UpdateStudentInput {
+  full_name?: string;
   level?: number;
   gpa?: number | null;
   total_gpa?: number | null;

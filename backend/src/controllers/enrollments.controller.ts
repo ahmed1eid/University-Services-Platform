@@ -1,6 +1,6 @@
-import { asyncHandler } from '../modules/shared/http';
-import { parsePathId } from '../modules/shared/validation';
-import * as service from '../services/enrollments.service';
+import { asyncHandler } from '../modules/shared/http.js';
+import { parsePathId } from '../modules/shared/validation.js';
+import * as service from '../services/enrollments.service.js';
 
 export const createEnrollment = asyncHandler(async (request, response) => {
   response.status(201).json(await service.create(request.body as unknown));

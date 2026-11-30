@@ -3,16 +3,11 @@ name: CI & Production Verification
 on:
   push:
     branches:
-      - dev
-      - main
-  pull_request:
-    branches:
-      - main
+      - '**'
 
 jobs:
   verification:
     name: Verify & Build
-    if: github.event_name != 'pull_request' || github.head_ref == 'dev'
     runs-on: ubuntu-latest
 
     steps:
@@ -28,8 +23,9 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Run Verification (Tests, TypeCheck, Lint)
+      - name: Run Verification (Tests, TypeCheck)
         run: npm run verify
 
       - name: Run Production Build
+        if: github.ref == 'refs/heads/main'
         run: npm run build

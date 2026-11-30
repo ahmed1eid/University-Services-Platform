@@ -1,7 +1,7 @@
-import { AppError } from '../modules/shared/errors';
-import { bodyRecord, onlyKeys, optionalText, requiredText } from '../modules/shared/validation';
-import * as repository from '../modules/departments.repository';
-import { DepartmentQuery, UpdateDepartmentInput } from '../types/departments.types';
+import { AppError } from '../modules/shared/errors.js';
+import { bodyRecord, onlyKeys, optionalText, requiredText } from '../modules/shared/validation.js';
+import * as repository from '../modules/departments.repository.js';
+import { DepartmentQuery, UpdateDepartmentInput } from '../types/departments.types.js';
 
 export async function list(query: DepartmentQuery) {
   return repository.findAll(query.code);

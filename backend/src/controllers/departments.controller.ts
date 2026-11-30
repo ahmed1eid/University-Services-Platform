@@ -1,6 +1,6 @@
-import { asyncHandler } from '../modules/shared/http';
-import { parsePathId, queryString } from '../modules/shared/validation';
-import * as service from '../services/departments.service';
+import { asyncHandler } from '../modules/shared/http.js';
+import { parsePathId, queryString } from '../modules/shared/validation.js';
+import * as service from '../services/departments.service.js';
 
 export const listDepartments = asyncHandler(async (request, response) => {
   const code = queryString(request.query.code, 'code');

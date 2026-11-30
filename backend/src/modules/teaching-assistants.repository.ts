@@ -1,11 +1,11 @@
-import { query } from '../config/db';
-import { updateById, UpdateColumn } from './shared/CRUDS';
+import { query } from '../config/db.js';
+import { updateById, UpdateColumn } from './shared/CRUDS.js';
 import {
   TeachingAssistant,
   TeachingAssistantCourse,
   TeachingAssistantDetails,
   UpdateTeachingAssistantInput,
-} from '../../src/types/teaching-assistants.types';
+} from '../../src/types/teaching-assistants.types.js';
 
 const TA_COLUMNS = 'id, full_name, email, course_id';
 

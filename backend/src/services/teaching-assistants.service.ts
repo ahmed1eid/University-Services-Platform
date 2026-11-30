@@ -1,5 +1,5 @@
-import { AppError } from '../modules/shared/errors';
-import { existsById } from '../modules/shared/CRUDS';
+import { AppError } from '../modules/shared/errors.js';
+import { existsById } from '../modules/shared/CRUDS.js';
 import {
   bodyRecord,
   onlyKeys,
@@ -7,12 +7,12 @@ import {
   optionalText,
   requiredId,
   requiredText,
-} from '../modules/shared/validation';
-import * as repository from '../modules/teaching-assistants.repository';
+} from '../modules/shared/validation.js';
+import * as repository from '../modules/teaching-assistants.repository.js';
 import {
   TeachingAssistantQuery,
   UpdateTeachingAssistantInput,
-} from '../types/teaching-assistants.types';
+} from '../types/teaching-assistants.types.js';
 
 export async function list(query: TeachingAssistantQuery) {
   return repository.findAll(query.courseId);

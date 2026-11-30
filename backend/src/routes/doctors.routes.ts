@@ -5,7 +5,7 @@ import {
   getDoctor,
   listDoctors,
   updateDoctor,
-} from '../controllers/doctors.controller';
+} from '../controllers/doctors.controller.js';
 
 const doctorsRouter = Router();
 

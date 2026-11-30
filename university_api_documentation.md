@@ -69,7 +69,7 @@
 | `GET` | `/api/students` | جلب جميع الطلاب مع الفلترة والبحث | `?departmentId=1&level=3&search=2023001` |
 | `GET` | `/api/students/:id` | جلب ملف طالب كامل مع قسمه والمواد المسجل بها | `id` (Path Param) |
 | `POST` | `/api/students` | تسجيل طالب جديد | `{ "full_name": "...", "student_code": "...", "email": "...", "level": 1, "gpa": 0.00, "total_gpa": 0.00, "department_id": 1 }` |
-| `PATCH` | `/api/students/:id` | تحديث بيانات طالب أو درجاته أو مستواه الدراسي | `{ "level"?: 2, "gpa"?: 3.45, "total_gpa"?: 3.30, "department_id"?: 2 \| null }` |
+| `PATCH` | `/api/students/:id` | تحديث اسم الطالب، بياناته، درجاته، مستواه، أو قسمه | `{ "full_name"?: "...", "level"?: 2, "gpa"?: 3.45, "total_gpa"?: 3.30, "department_id"?: 2 \| null }` |
 | `DELETE` | `/api/students/:id` | حذف طالب (يحذف جميع سجلاته في جدول المواد تلقائياً) | `id` (Path Param) |
 
 ---

@@ -4,7 +4,7 @@ import {
   deleteEnrollment,
   getCourseStudents,
   getStudentCourses,
-} from '../controllers/enrollments.controller';
+} from '../controllers/enrollments.controller.js';
 
 export const enrollmentsRouter = Router();
 export const studentCoursesRouter = Router();

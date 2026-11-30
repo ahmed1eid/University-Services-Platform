@@ -1,18 +1,19 @@
-import { existsById } from '../modules/shared/CRUDS';
-import { AppError } from '../modules/shared/errors';
+import { existsById } from '../modules/shared/CRUDS.js';
+import { AppError } from '../modules/shared/errors.js';
 import {
   bodyRecord,
   onlyKeys,
   optionalLevel,
   optionalNullableGpa,
   optionalNullableId,
+  optionalText,
   queryString,
   requiredId,
   requiredLevel,
   requiredText,
-} from '../modules/shared/validation';
-import * as repository from '../modules/students.repository';
-import { Student, StudentQuery, StudentRow, UpdateStudentInput } from '../types/students.types';
+} from '../modules/shared/validation.js';
+import * as repository from '../modules/students.repository.js';
+import { Student, StudentQuery, StudentRow, UpdateStudentInput } from '../types/students.types.js';
 
 function mapStudent(row: StudentRow): Student {
   return {
@@ -70,13 +71,14 @@ export async function create(input: unknown): Promise<Student> {
 
 export async function update(id: number, input: unknown): Promise<Student> {
   const body = bodyRecord(input);
-  onlyKeys(body, ['level', 'gpa', 'total_gpa', 'department_id']);
+  onlyKeys(body, ['full_name', 'level', 'gpa', 'total_gpa', 'department_id']);
   const departmentId = optionalNullableId(body, 'department_id');
   if (departmentId !== undefined && departmentId !== null &&
       !(await existsById('departments', departmentId))) {
     throw new AppError(400, 'department_id does not reference an existing department.');
   }
   const updates: UpdateStudentInput = {
+    full_name: optionalText(body, 'full_name', 120),
     level: optionalLevel(body, 'level'),
     gpa: optionalNullableGpa(body, 'gpa'),
     total_gpa: optionalNullableGpa(body, 'total_gpa'),

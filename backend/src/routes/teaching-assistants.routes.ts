@@ -5,7 +5,7 @@ import {
   getTeachingAssistant,
   listTeachingAssistants,
   updateTeachingAssistant,
-} from '../controllers/teaching-assistants.controller';
+} from '../controllers/teaching-assistants.controller.js';
 
 const teachingAssistantsRouter = Router();
 

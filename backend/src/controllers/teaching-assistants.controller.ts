@@ -1,6 +1,6 @@
-import { asyncHandler } from '../modules/shared/http';
-import { parsePathId, queryPositiveInt } from '../modules/shared/validation';
-import * as service from '../services/teaching-assistants.service';
+import { asyncHandler } from '../modules/shared/http.js';
+import { parsePathId, queryPositiveInt } from '../modules/shared/validation.js';
+import * as service from '../services/teaching-assistants.service.js';
 
 export const listTeachingAssistants = asyncHandler(async (request, response) => {
   const courseId = queryPositiveInt(request.query.courseId, 'courseId');

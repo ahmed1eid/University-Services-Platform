@@ -1,14 +1,14 @@
-import { existsById } from '../modules/shared/CRUDS';
-import { AppError } from '../modules/shared/errors';
+import { existsById } from '../modules/shared/CRUDS.js';
+import { AppError } from '../modules/shared/errors.js';
 import {
   bodyRecord,
   onlyKeys,
   optionalNullableId,
   optionalText,
   requiredText,
-} from '../modules/shared/validation';
-import * as repository from '../modules/doctors.repository';
-import { DoctorQuery, UpdateDoctorInput } from '../types/doctors.types';
+} from '../modules/shared/validation.js';
+import * as repository from '../modules/doctors.repository.js';
+import { DoctorQuery, UpdateDoctorInput } from '../types/doctors.types.js';
 
 export async function list(query: DoctorQuery) {
   return repository.findAll(query.departmentId);

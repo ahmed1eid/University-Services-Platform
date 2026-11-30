@@ -1,12 +1,12 @@
-import { query } from '../config/db';
-import { updateById, UpdateColumn } from './shared/CRUDS';
+import { query } from '../config/db.js';
+import { updateById, UpdateColumn } from './shared/CRUDS.js';
 import {
   Course,
   CourseDetails,
   CourseDoctor,
   CourseTeachingAssistant,
   UpdateCourseInput,
-} from '../types/courses.types';
+} from '../types/courses.types.js';
 
 export async function findAll(filters: {
   departmentId?: number;

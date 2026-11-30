@@ -5,7 +5,7 @@ import {
   getCourse,
   listCourses,
   updateCourse,
-} from '../controllers/courses.controller';
+} from '../controllers/courses.controller.js';
 
 const coursesRouter = Router();
 

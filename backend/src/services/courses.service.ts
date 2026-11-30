@@ -1,5 +1,5 @@
-import { existsById } from '../modules/shared/CRUDS';
-import { AppError } from '../modules/shared/errors';
+import { existsById } from '../modules/shared/CRUDS.js';
+import { AppError } from '../modules/shared/errors.js';
 import {
   bodyRecord,
   onlyKeys,
@@ -9,9 +9,9 @@ import {
   requiredId,
   requiredLevel,
   requiredText,
-} from '../modules/shared/validation';
-import * as repository from '../modules/courses.repository';
-import { CourseQuery, UpdateCourseInput } from '../types/courses.types';
+} from '../modules/shared/validation.js';
+import * as repository from '../modules/courses.repository.js';
+import { CourseQuery, UpdateCourseInput } from '../types/courses.types.js';
 
 export async function list(query: CourseQuery) {
   return repository.findAll(query);

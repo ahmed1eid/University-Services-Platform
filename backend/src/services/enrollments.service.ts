@@ -1,7 +1,7 @@
-import { existsById } from '../modules/shared/CRUDS';
-import { AppError } from '../modules/shared/errors';
-import { bodyRecord, onlyKeys, requiredId } from '../modules/shared/validation';
-import * as repository from '../modules/enrollments.repository';
+import { existsById } from '../modules/shared/CRUDS.js';
+import { AppError } from '../modules/shared/errors.js';
+import { bodyRecord, onlyKeys, requiredId } from '../modules/shared/validation.js';
+import * as repository from '../modules/enrollments.repository.js';
 
 export async function getStudentCourses(studentId: number) {
   if (!(await existsById('students', studentId))) {

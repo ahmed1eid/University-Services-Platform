@@ -1,6 +1,6 @@
-import { query } from '../config/db';
-import { Course } from '../types/courses.types';
-import { EnrolledCourse, EnrolledStudent, Enrollment } from '../types/enrollments.types';
+import { query } from '../config/db.js';
+import { Course } from '../types/courses.types.js';
+import { EnrolledCourse, EnrolledStudent, Enrollment } from '../types/enrollments.types.js';
 
 export async function findStudentCourses(studentId: number): Promise<EnrolledCourse[]> {
   const result = await query<EnrolledCourse>(

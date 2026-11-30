@@ -1,5 +1,5 @@
-import { Course } from './courses.types';
-import { Student } from './students.types';
+import { Course } from './courses.types.js';
+import { Student } from './students.types.js';
 
 export interface Enrollment {
   student_id: number;

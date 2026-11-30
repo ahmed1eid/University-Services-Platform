@@ -1,5 +1,5 @@
 import { QueryResultRow } from 'pg';
-import { query } from '../../config/db';
+import { query } from '../../config/db.js';
 
 export const DB_SCHEMA = {
   departments: ['id', 'name', 'code'],
