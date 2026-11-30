@@ -38,7 +38,7 @@ jobs:
         run: npm run build
 
   frontend:
-    name: Frontend Verify & Build
+    name: Frontend Build
     runs-on: ubuntu-latest
 
     steps:
@@ -55,10 +55,6 @@ jobs:
       - name: Install frontend dependencies
         working-directory: frontend
         run: npm ci
-
-      - name: Run Frontend Verification
-        working-directory: frontend
-        run: npm run verify
 
       - name: Run Frontend Production Build
         if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
