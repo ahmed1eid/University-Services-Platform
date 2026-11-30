@@ -19,5 +19,10 @@ export const SCHEMA = {
     { key: 'total_gpa', label: 'Total GPA', type: 'number', step: 0.01 },
     { key: 'department_id', label: 'Department', ref: 'departments' }] },
 }
-export const ROUTES = [...Object.keys(SCHEMA), 'enrollments']
-export const NAMES = { ...Object.fromEntries(Object.entries(SCHEMA).map(([k, v]) => [k, v.title])), enrollments: 'Enrollments' }
+export const ROUTES = ['dashboard', ...Object.keys(SCHEMA), 'enrollments']
+
+export const NAMES = {
+  dashboard: 'Dashboard',
+  ...Object.fromEntries(Object.entries(SCHEMA).map(([k, v]) => [k, v.title])),
+  enrollments: 'Enrollments',
+}
