@@ -1,6 +1,6 @@
-
 import { useEffect, useState } from 'react'
 import * as api from '../api.js'
+import '../Dashboard.css'
 
 export default function Dashboard({ connKey }) {
   const [data, setData] = useState(null)
@@ -52,12 +52,14 @@ export default function Dashboard({ connKey }) {
           ? validGpas.reduce((sum, gpa) => sum + gpa, 0) / validGpas.length
           : null
 
-        const departmentStats = departments.map((department) => ({
-          ...department,
-          studentCount: students.filter(
-            (student) => String(student.department_id) === String(department.id)
-          ).length,
-        }))
+        const departmentStats = departments
+          .map((department) => ({
+            ...department,
+            studentCount: students.filter(
+              (student) => String(student.department_id) === String(department.id)
+            ).length,
+          }))
+          .sort((a, b) => b.studentCount - a.studentCount) // ترتيب الأقسام من الأكبر للأصغر
 
         if (active) {
           setData({
@@ -85,98 +87,176 @@ export default function Dashboard({ connKey }) {
     }
   }, [connKey])
 
-  if (loading) return <div className="dashboard-message">Loading dashboard...</div>
+  // حالة التحميل (Skeleton UI)
+  if (loading) {
+    return (
+      <div className="dashboard">
+        <div className="dashboard-header">
+          <div className="skeleton skeleton-title" />
+          <div className="skeleton skeleton-subtitle" />
+        </div>
+        <div className="dashboard-stats">
+          {[...Array(6)].map((_, i) => (
+            <div className="dashboard-card skeleton-card" key={i} />
+          ))}
+        </div>
+        <div className="dashboard-lower">
+          <div className="dashboard-panel skeleton-panel" />
+          <div className="dashboard-panel skeleton-panel" />
+        </div>
+      </div>
+    )
+  }
 
+  // حالة الخطأ
   if (error) {
     return (
-      <div className="dashboard-message">
-        <p>Could not load dashboard: {error}</p>
-        <button type="button" onClick={() => window.location.reload()}>
-          Try again
-        </button>
+      <div className="dashboard-error-container">
+        <div className="dashboard-error-card">
+          <span className="error-icon">⚠️</span>
+          <h3>Something went wrong</h3>
+          <p>{error}</p>
+          <button
+            type="button"
+            className="btn-retry"
+            onClick={() => window.location.reload()}
+          >
+            Try again
+          </button>
+        </div>
       </div>
     )
   }
 
   const stats = [
-    { label: 'Students', value: data.students.length, icon: '👩‍🎓' },
-    { label: 'Departments', value: data.departments.length, icon: '🏛️' },
-    { label: 'Courses', value: data.courses.length, icon: '📚' },
-    { label: 'Doctors', value: data.doctors.length, icon: '👨‍🏫' },
-    { label: 'Teaching assistants', value: data.assistants.length, icon: '🧑‍💻' },
-    { label: 'Enrollments', value: data.enrollmentCount, icon: '📝' },
+    { label: 'Students', value: data.students.length, icon: '👩‍🎓', color: 'blue' },
+    { label: 'Departments', value: data.departments.length, icon: '🏛️', color: 'purple' },
+    { label: 'Courses', value: data.courses.length, icon: '📚', color: 'emerald' },
+    { label: 'Doctors', value: data.doctors.length, icon: '👨‍🏫', color: 'amber' },
+    { label: 'Teaching Assistants', value: data.assistants.length, icon: '🧑‍💻', color: 'cyan' },
+    { label: 'Enrollments', value: data.enrollmentCount, icon: '📝', color: 'rose' },
   ]
+
+  // حساب النسبة المئوية للـ GPA من 4.0 لرسم الدائرة
+  const gpaPercentage = data.averageGpa !== null
+    ? Math.min((data.averageGpa / 4.0) * 100, 100)
+    : 0
 
   return (
     <div className="dashboard">
       <header className="dashboard-header">
         <div>
-          <h2>Dashboard</h2>
-          <p className="sub">Overview of your university services.</p>
+          <h2>University Overview</h2>
+          <p className="sub">Real-time metrics and academic performance across your institution.</p>
+        </div>
+        <div className="header-badge">
+          <span className="status-dot" /> Live System
         </div>
       </header>
 
+      {/* البطاقات الإحصائية */}
       <section className="dashboard-stats" aria-label="University statistics">
         {stats.map((stat) => (
-          <article className="dashboard-card" key={stat.label}>
-            <span className="dashboard-icon" aria-hidden="true">{stat.icon}</span>
-            <div>
-              <p>{stat.label}</p>
-              <strong>{stat.value}</strong>
+          <article className={`dashboard-card card-${stat.color}`} key={stat.label}>
+            <div className={`dashboard-icon icon-${stat.color}`} aria-hidden="true">
+              {stat.icon}
+            </div>
+            <div className="stat-info">
+              <p className="stat-label">{stat.label}</p>
+              <strong className="stat-value">{stat.value.toLocaleString()}</strong>
             </div>
           </article>
         ))}
       </section>
 
+      {/* القسم الأوسط: توزيع الطلاب ومتوسط الـ GPA */}
       <section className="dashboard-lower">
         <article className="dashboard-panel">
-          <h3>Students by department</h3>
-          {data.departmentStats.length === 0 ? (
-            <p className="sub">No departments available.</p>
-          ) : (
-            data.departmentStats.map((department) => {
-              const percentage = data.students.length
-                ? (department.studentCount / data.students.length) * 100
-                : 0
+          <div className="panel-header">
+            <h3>Students by Department</h3>
+            <span className="panel-badge">{data.departments.length} Departments</span>
+          </div>
 
-              return (
-                <div className="department-stat" key={department.id}>
-                  <div className="department-stat-label">
-                    <span>{department.name}</span>
-                    <strong>{department.studentCount}</strong>
+          {data.departmentStats.length === 0 ? (
+            <div className="empty-state">No departments available yet.</div>
+          ) : (
+            <div className="department-list">
+              {data.departmentStats.map((department) => {
+                const percentage = data.students.length
+                  ? (department.studentCount / data.students.length) * 100
+                  : 0
+
+                return (
+                  <div className="department-stat" key={department.id}>
+                    <div className="department-stat-label">
+                      <span className="dept-name">{department.name}</span>
+                      <div className="dept-numbers">
+                        <strong>{department.studentCount}</strong>
+                        <span className="dept-percent">({percentage.toFixed(1)}%)</span>
+                      </div>
+                    </div>
+                    <div className="progress-track">
+                      <div
+                        className="progress-fill"
+                        style={{ width: `${percentage}%` }}
+                      />
+                    </div>
                   </div>
-                  <div className="progress-track">
-                    <div
-                      className="progress-fill"
-                      style={{ width: `${percentage}%` }}
-                    />
-                  </div>
-                </div>
-              )
-            })
+                )
+              })}
+            </div>
           )}
         </article>
 
         <article className="dashboard-panel gpa-panel">
-          <h3>Academic overview</h3>
-          <p className="sub">Average student GPA</p>
-          <strong className="average-gpa">
-            {data.averageGpa === null ? '—' : data.averageGpa.toFixed(2)}
-          </strong>
-          <p className="sub">Based on {data.students.length} student records</p>
+          <div className="panel-header">
+            <h3>Academic Overview</h3>
+          </div>
+
+          <div className="gpa-ring-container">
+            <div
+              className="gpa-ring"
+              style={{
+                background: `conic-gradient(#4f46e5 ${gpaPercentage * 3.6}deg, #e2e8f0 0deg)`,
+              }}
+            >
+              <div className="gpa-ring-inner">
+                <strong className="average-gpa">
+                  {data.averageGpa === null ? '—' : data.averageGpa.toFixed(2)}
+                </strong>
+                <span className="gpa-scale">out of 4.00</span>
+              </div>
+            </div>
+          </div>
+
+          <div className="gpa-footer">
+            <p className="sub">
+              Calculated from <strong>{data.students.length}</strong> active student records
+            </p>
+          </div>
         </article>
       </section>
 
+      {/* قسم الوصول السريع */}
       <section className="dashboard-panel">
-        <h3>Quick access</h3>
+        <div className="panel-header">
+          <h3>Quick Management</h3>
+        </div>
         <div className="quick-links">
           {[
-            ['students', 'Manage students'],
-            ['courses', 'Manage courses'],
-            ['departments', 'Manage departments'],
-            ['enrollments', 'Manage enrollments'],
-          ].map(([route, label]) => (
-            <a href={`#${route}`} key={route}>{label} →</a>
+            { route: 'students', label: 'Manage Students', desc: 'Add, edit, or view profiles', icon: '🎓' },
+            { route: 'courses', label: 'Manage Courses', desc: 'Curriculum & credit hours', icon: '📖' },
+            { route: 'departments', label: 'Departments', desc: 'Academic faculties & heads', icon: '🏢' },
+            { route: 'enrollments', label: 'Enrollments', desc: 'Course registrations', icon: '📋' },
+          ].map((item) => (
+            <a href={`#${item.route}`} className="quick-link-card" key={item.route}>
+              <span className="quick-link-icon">{item.icon}</span>
+              <div className="quick-link-text">
+                <strong>{item.label}</strong>
+                <span>{item.desc}</span>
+              </div>
+              <span className="quick-link-arrow">→</span>
+            </a>
           ))}
         </div>
       </section>
