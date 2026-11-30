@@ -33,7 +33,7 @@ jobs:
         run: npm run verify
 
       - name: Run Backend Production Build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: backend
         run: npm run build
 
@@ -61,6 +61,6 @@ jobs:
         run: npm run verify
 
       - name: Run Frontend Production Build
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: success() && github.event_name == 'push' && github.ref == 'refs/heads/main'
         working-directory: frontend
         run: npm run build
