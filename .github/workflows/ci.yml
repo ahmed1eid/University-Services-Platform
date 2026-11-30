@@ -4,10 +4,13 @@ on:
   push:
     branches:
       - '**'
+  pull_request:
+    branches:
+      - main
 
 jobs:
-  verification:
-    name: Verify & Build
+  backend:
+    name: Backend Verify & Build
     runs-on: ubuntu-latest
 
     steps:
@@ -19,13 +22,45 @@ jobs:
         with:
           node-version: 22
           cache: 'npm'
+          cache-dependency-path: backend/package-lock.json
 
-      - name: Install dependencies
+      - name: Install backend dependencies
+        working-directory: backend
         run: npm ci
 
-      - name: Run Verification (Tests, TypeCheck)
+      - name: Run Backend Verification
+        working-directory: backend
         run: npm run verify
 
-      - name: Run Production Build
-        if: github.ref == 'refs/heads/main'
+      - name: Run Backend Production Build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: backend
+        run: npm run build
+
+  frontend:
+    name: Frontend Verify & Build
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: 'npm'
+          cache-dependency-path: frontend/package-lock.json
+
+      - name: Install frontend dependencies
+        working-directory: frontend
+        run: npm ci
+
+      - name: Run Frontend Verification
+        working-directory: frontend
+        run: npm run verify
+
+      - name: Run Frontend Production Build
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        working-directory: frontend
         run: npm run build

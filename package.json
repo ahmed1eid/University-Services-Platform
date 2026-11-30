@@ -1,0 +1,33 @@
+{
+  "name": "university-services-platform",
+  "version": "1.0.0",
+  "description": "University Services Platform - Software Engineering Project",
+  "homepage": "https://github.com/ahmed1eid/University-Services-Platform#readme",
+  "bugs": {
+    "url": "https://github.com/ahmed1eid/University-Services-Platform/issues"
+  },
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/ahmed1eid/University-Services-Platform.git"
+  },
+  "license": "ISC",
+  "author": "",
+  "type": "commonjs",
+  "main": "index.js",
+  "scripts": {
+    "test": "vitest run",
+    "test:watch": "vitest",
+    "test:ui": "vitest --ui",
+    "test:coverage": "vitest run --coverage",
+    "typecheck": "tsc --noEmit",
+    "verify": "npm run typecheck && npm test"
+  },
+  "devDependencies": {
+    "@types/node": "^26.6.11",
+    "@vitest/coverage-v8": "^5.1.2",
+    "@vitest/ui": "^5.1.2",
+    "tsx": "^4.23.15",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
