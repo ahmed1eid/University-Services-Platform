@@ -40,5 +40,5 @@ export function toHttpError(error: unknown): { status: number; message: string }
     }
   }
 
-  return { status: 500, message: error instanceof Error ? error.message : 'Internal server error.' };
+  return { status: 500, message: 'Internal server error.' };
 }

@@ -1,4 +1,3 @@
-
 // Validation rules aligned with the Backend API.
 
 const REQUIRED_CREATE = {
@@ -15,57 +14,56 @@ const REQUIRED_UPDATE = {
   doctors: ['full_name', 'email'],
   courses: ['name', 'code', 'level'],
   'teaching-assistants': ['full_name', 'email'],
-<<<<<<< HEAD
   students: ['full_name', 'level'],
-=======
-  students: ['level'],
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isEmpty(value) {
+  return value === undefined || value === null || String(value).trim() === ''
+}
 
 export function isRequired(resource, key, isEdit = false) {
   const rules = isEdit ? REQUIRED_UPDATE : REQUIRED_CREATE
   return (rules[resource] || []).includes(key)
 }
 
-export function validate(resource, data, isEdit = false) {
+export function validate(resource, data = {}, isEdit = false) {
   const errors = []
+  const payload = data && typeof data === 'object' ? data : {}
 
   const requiredFields = isEdit
     ? REQUIRED_UPDATE[resource] || []
     : REQUIRED_CREATE[resource] || []
 
   for (const key of requiredFields) {
-    const value = data[key]
-
-    if (
-      value === undefined ||
-      value === null ||
-      String(value).trim() === ''
-    ) {
+    if (isEmpty(payload[key])) {
       errors.push(`${key} is required`)
     }
   }
 
-  if (data.email && !EMAIL.test(data.email)) {
+  if (!isEmpty(payload.email) && !EMAIL.test(String(payload.email).trim())) {
     errors.push('email is not a valid address')
   }
 
   for (const key of ['gpa', 'total_gpa']) {
-    if (data[key] !== undefined && data[key] !== null && data[key] !== '') {
-      const value = Number(data[key])
+    if (!isEmpty(payload[key])) {
+      const value = Number(payload[key])
 
-      if (Number.isNaN(value) || value < 0 || value > 4) {
+      if (!Number.isFinite(value) || value < 0 || value > 4) {
         errors.push(`${key} must be between 0.00 and 4.00`)
       }
     }
   }
 
-  if (data.level !== undefined && data.level !== null && data.level !== '') {
-    const level = Number(data.level)
+  if (!isEmpty(payload.level)) {
+    const rawLevel = payload.level
+    const isNumericInput =
+      typeof rawLevel === 'number' ||
+      (typeof rawLevel === 'string' && rawLevel.trim() !== '')
+    const level = Number(rawLevel)
 
-    if (!Number.isInteger(level) || level < 1 || level > 4) {
+    if (!isNumericInput || !Number.isInteger(level) || level < 1 || level > 4) {
       errors.push('level must be a whole number from 1 to 4')
     }
   }

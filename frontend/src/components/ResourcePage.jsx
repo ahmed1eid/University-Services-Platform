@@ -1,4 +1,3 @@
-
 import { useCallback, useEffect, useState } from 'react'
 import * as api from '../api.js'
 import { SCHEMA, LABEL } from '../schema.js'
@@ -22,19 +21,39 @@ export default function ResourcePage({ name, notify }) {
   const [editing, setEditing] = useState(null)
   const [viewing, setViewing] = useState(null)
   const [loadError, setLoadError] = useState('')
-<<<<<<< HEAD
   const [loading, setLoading] = useState(true)
 
   const reloadReferences = useCallback(async () => {
     const refs = [...new Set(cfg.fields.filter((f) => f.ref).map((f) => f.ref))]
-    const pairs = await Promise.all(refs.map(async (resource) => [resource, await api.list(resource)]))
+    const pairs = await Promise.all(
+      refs.map(async (resource) => [resource, await api.list(resource)])
+    )
     setRefData(Object.fromEntries(pairs))
   }, [cfg])
 
   useEffect(() => {
-    reloadReferences().catch((e) => setLoadError(e.message))
+    let active = true
+    reloadReferences()
+      .then(() => {
+        if (!active) return
+        setLoadError('')
+      })
+      .catch((e) => {
+        if (!active) return
+        setLoadError(e.message)
+      })
+
     if (cfg.filter) {
-      api.list('departments').then(setDepartments).catch((e) => setLoadError(e.message))
+      api
+        .list('departments')
+        .then((listRows) => {
+          if (active) setDepartments(Array.isArray(listRows) ? listRows : [])
+        })
+        .catch(() => {})
+    }
+
+    return () => {
+      active = false
     }
   }, [cfg, reloadReferences])
 
@@ -42,94 +61,64 @@ export default function ResourcePage({ name, notify }) {
     setLoading(true)
     try {
       const params = {}
-
-      if (name === 'students') {
-        if (search) params.search = search
-        if (dept) params.departmentId = dept
-      } else if (name === 'courses') {
-        if (dept) params.departmentId = dept
+      if (search) params.search = search
+      if (dept) {
+        if (cfg.filter) params[cfg.filter] = dept
+        if (name === 'students' || name === 'courses') params.departmentId = dept
       }
-=======
 
-  useEffect(() => {
-    const refs = [...new Set(cfg.fields.filter((f) => f.ref).map((f) => f.ref))]
-
-    Promise.all(refs.map(async (r) => [r, await api.list(r)]))
-      .then((pairs) => setRefData(Object.fromEntries(pairs)))
-      .catch((e) => setLoadError(e.message))
-
-    if (cfg.filter) {
-      api.list('departments').then(setDepartments).catch(() => {})
-    }
-  }, [cfg])
-
-  const load = useCallback(async () => {
-    try {
-      const params = { search }
-
-      if (cfg.filter) params[cfg.filter] = dept
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
-
-      setRows(await api.list(name, params))
+      const result = await api.list(name, params)
+      setRows(Array.isArray(result) ? result : [])
       setLoadError('')
     } catch (e) {
       setLoadError(e.message)
-<<<<<<< HEAD
     } finally {
       setLoading(false)
     }
-  }, [name, search, dept])
-=======
-    }
   }, [name, cfg, search, dept])
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 
   useEffect(() => {
     load()
   }, [load])
 
   const refName = (ref, id) =>
-    (refData[ref] || []).find((x) => x.id === id)?.[LABEL[ref]] ?? '—'
+    (refData[ref] || []).find((x) => String(x.id) === String(id))?.[LABEL[ref]] ?? '—'
 
   const attempt = async (fn) => {
     try {
       await fn()
     } catch (e) {
-      notify(e.message, true)
+      notify?.(e.message, true)
     }
   }
 
   const save = (data) =>
     attempt(async () => {
-<<<<<<< HEAD
       const payload = Object.fromEntries(
         Object.entries(data).map(([key, value]) => {
-          if (key === 'department_id' || key === 'doctor_id' || key === 'course_id' ||
-              key === 'level' || key === 'gpa' || key === 'total_gpa') {
+          if (
+            key === 'department_id' ||
+            key === 'doctor_id' ||
+            key === 'course_id' ||
+            key === 'level' ||
+            key === 'gpa' ||
+            key === 'total_gpa'
+          ) {
             return [key, value === null || value === '' ? null : Number(value)]
           }
           return [key, typeof value === 'string' ? value.trim() : value]
         })
       )
 
-      if (editing.id) {
+      if (editing?.id) {
         await api.update(name, editing.id, payload)
       } else {
         await api.create(name, payload)
-=======
-      if (editing.id) {
-        await api.update(name, editing.id, data)
-      } else {
-        await api.create(name, data)
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       }
 
       setEditing(null)
-      notify('Saved')
-<<<<<<< HEAD
+      notify?.('Saved')
       await reloadReferences()
-=======
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       await load()
     })
 
@@ -138,11 +127,8 @@ export default function ResourcePage({ name, notify }) {
       if (!confirm('Delete this record? Related data may also be removed.')) return
 
       await api.remove(name, r.id)
-      notify('Deleted')
-<<<<<<< HEAD
+      notify?.('Deleted')
       await reloadReferences()
-=======
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       await load()
     })
 
@@ -181,32 +167,22 @@ export default function ResourcePage({ name, notify }) {
           <button
             type="button"
             className="primary"
-<<<<<<< HEAD
             onClick={(event) => {
               event.preventDefault()
               setEditing({})
             }}
-=======
-            onClick={() => setEditing({})}
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
           >
             Add
           </button>
         </div>
       </div>
 
-<<<<<<< HEAD
       {loading ? (
         <div className="empty">Loading {cfg.title.toLowerCase()}...</div>
       ) : loadError ? (
         <div className="empty">
-          Could not load data: {loadError}. Check that the API base URL is reachable.
-=======
-      {loadError ? (
-        <div className="empty">
           Could not load data: {loadError}. Check the API base URL, or clear it
           to use demo data.
->>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
         </div>
       ) : rows.length === 0 ? (
         <div className="empty">
