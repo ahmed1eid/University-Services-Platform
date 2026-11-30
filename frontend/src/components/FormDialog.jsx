@@ -1,15 +1,27 @@
 
+<<<<<<< HEAD
 import { useState } from 'react'
+=======
+import { useEffect, useRef, useState } from 'react'
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 import { LABEL } from '../schema.js'
 import { validate, isRequired } from '../validate.js'
 
 // Fields accepted by the Backend when editing these resources.
 const EDITABLE_FIELDS = {
   courses: ['name', 'code', 'level', 'doctor_id'],
+<<<<<<< HEAD
   students: ['full_name', 'level', 'gpa', 'total_gpa', 'department_id'],
 }
 
 export default function FormDialog({ name, cfg, row, refData, onClose, onSave }) {
+=======
+  students: ['level', 'gpa', 'total_gpa', 'department_id'],
+}
+
+export default function FormDialog({ name, cfg, row, refData, onClose, onSave }) {
+  const dlg = useRef()
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
   const isEdit = Boolean(row)
 
   const fields = isEdit && EDITABLE_FIELDS[name]
@@ -22,6 +34,17 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
   const [errors, setErrors] = useState([])
   const single = cfg.title.toLowerCase().replace(/s$/, '')
 
+<<<<<<< HEAD
+=======
+  useEffect(() => {
+    const d = dlg.current
+    if (!d.open) d.showModal()
+    return () => {
+      if (d.open) d.close()
+    }
+  }, [])
+
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
   const submit = async () => {
     const data = {}
 
@@ -42,6 +65,7 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
   }
 
   return (
+<<<<<<< HEAD
     <div
       className="form-overlay"
       role="dialog"
@@ -50,6 +74,9 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
         if (event.target === event.currentTarget) onClose()
       }}
     >
+=======
+    <dialog ref={dlg} onClose={onClose}>
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       <form
         onSubmit={(e) => {
           e.preventDefault()
@@ -113,6 +140,10 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
           </button>
         </div>
       </form>
+<<<<<<< HEAD
     </div>
+=======
+    </dialog>
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
   )
 }

@@ -15,7 +15,11 @@ const REQUIRED_UPDATE = {
   doctors: ['full_name', 'email'],
   courses: ['name', 'code', 'level'],
   'teaching-assistants': ['full_name', 'email'],
+<<<<<<< HEAD
   students: ['full_name', 'level'],
+=======
+  students: ['level'],
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 }
 
 const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/

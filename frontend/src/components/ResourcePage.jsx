@@ -22,6 +22,7 @@ export default function ResourcePage({ name, notify }) {
   const [editing, setEditing] = useState(null)
   const [viewing, setViewing] = useState(null)
   const [loadError, setLoadError] = useState('')
+<<<<<<< HEAD
   const [loading, setLoading] = useState(true)
 
   const reloadReferences = useCallback(async () => {
@@ -48,15 +49,40 @@ export default function ResourcePage({ name, notify }) {
       } else if (name === 'courses') {
         if (dept) params.departmentId = dept
       }
+=======
+
+  useEffect(() => {
+    const refs = [...new Set(cfg.fields.filter((f) => f.ref).map((f) => f.ref))]
+
+    Promise.all(refs.map(async (r) => [r, await api.list(r)]))
+      .then((pairs) => setRefData(Object.fromEntries(pairs)))
+      .catch((e) => setLoadError(e.message))
+
+    if (cfg.filter) {
+      api.list('departments').then(setDepartments).catch(() => {})
+    }
+  }, [cfg])
+
+  const load = useCallback(async () => {
+    try {
+      const params = { search }
+
+      if (cfg.filter) params[cfg.filter] = dept
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 
       setRows(await api.list(name, params))
       setLoadError('')
     } catch (e) {
       setLoadError(e.message)
+<<<<<<< HEAD
     } finally {
       setLoading(false)
     }
   }, [name, search, dept])
+=======
+    }
+  }, [name, cfg, search, dept])
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 
   useEffect(() => {
     load()
@@ -75,6 +101,7 @@ export default function ResourcePage({ name, notify }) {
 
   const save = (data) =>
     attempt(async () => {
+<<<<<<< HEAD
       const payload = Object.fromEntries(
         Object.entries(data).map(([key, value]) => {
           if (key === 'department_id' || key === 'doctor_id' || key === 'course_id' ||
@@ -89,11 +116,20 @@ export default function ResourcePage({ name, notify }) {
         await api.update(name, editing.id, payload)
       } else {
         await api.create(name, payload)
+=======
+      if (editing.id) {
+        await api.update(name, editing.id, data)
+      } else {
+        await api.create(name, data)
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       }
 
       setEditing(null)
       notify('Saved')
+<<<<<<< HEAD
       await reloadReferences()
+=======
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       await load()
     })
 
@@ -103,7 +139,10 @@ export default function ResourcePage({ name, notify }) {
 
       await api.remove(name, r.id)
       notify('Deleted')
+<<<<<<< HEAD
       await reloadReferences()
+=======
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       await load()
     })
 
@@ -142,21 +181,32 @@ export default function ResourcePage({ name, notify }) {
           <button
             type="button"
             className="primary"
+<<<<<<< HEAD
             onClick={(event) => {
               event.preventDefault()
               setEditing({})
             }}
+=======
+            onClick={() => setEditing({})}
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
           >
             Add
           </button>
         </div>
       </div>
 
+<<<<<<< HEAD
       {loading ? (
         <div className="empty">Loading {cfg.title.toLowerCase()}...</div>
       ) : loadError ? (
         <div className="empty">
           Could not load data: {loadError}. Check that the API base URL is reachable.
+=======
+      {loadError ? (
+        <div className="empty">
+          Could not load data: {loadError}. Check the API base URL, or clear it
+          to use demo data.
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
         </div>
       ) : rows.length === 0 ? (
         <div className="empty">

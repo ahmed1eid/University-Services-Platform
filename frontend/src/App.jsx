@@ -5,6 +5,10 @@ import ResourcePage from './components/ResourcePage.jsx'
 import EnrollmentsPage from './components/EnrollmentsPage.jsx'
 import Dashboard from './components/Dashboard.jsx'
 
+<<<<<<< HEAD
+=======
+
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 const currentPage = () => {
   const h = location.hash.slice(1)
   return ROUTES.includes(h) ? h : 'departments'
@@ -38,6 +42,14 @@ export default function App() {
             <a key={r} href={'#' + r} aria-current={r === page ? 'page' : undefined}>{NAMES[r]}</a>
           ))}
         </nav>
+<<<<<<< HEAD
+=======
+        <div className="conn">
+          <label htmlFor="base">API base URL</label>
+          <input id="base" value={base} onChange={(e) => setBaseInput(e.target.value)} placeholder="Empty = demo data" />
+          <button type="button" onClick={() => { api.setBase(base); setConnKey((k) => k + 1) }}>Connect</button>
+        </div>
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
       </aside>
       <main tabIndex={-1}>
         {page === 'dashboard'

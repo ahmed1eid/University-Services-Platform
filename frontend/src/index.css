@@ -35,9 +35,12 @@ dialog{border:1px solid var(--line);border-radius:10px;padding:0;width:min(440px
 dialog::backdrop{background:rgba(10,15,30,.55)}
 dialog form{padding:22px;display:flex;flex-direction:column;gap:12px}
 dialog h3{margin:0;font:700 1.3rem 'Fraunces',Georgia,serif}
+<<<<<<< HEAD
 .form-overlay{position:fixed;inset:0;z-index:50;background:rgba(10,15,30,.55);display:flex;align-items:center;justify-content:center;padding:20px}
 .form-overlay form{width:min(440px,92vw);max-height:90vh;overflow:auto;border:1px solid var(--line);border-radius:10px;padding:22px;background:var(--card);color:var(--text);display:flex;flex-direction:column;gap:12px}
 .form-overlay h3{margin:0;font:700 1.3rem 'Fraunces',Georgia,serif}
+=======
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
 .f{display:flex;flex-direction:column;gap:4px;font-size:.9rem}
 .errs{color:var(--danger);font-size:.88rem;margin:0;padding-left:18px}
 .row{display:flex;gap:8px;justify-content:flex-end;margin-top:6px}

@@ -7,6 +7,7 @@ export default function EnrollmentsPage({ notify }) {
   const [studentId, setStudentId] = useState('')
   const [courseId, setCourseId] = useState('')
   const [enrolled, setEnrolled] = useState([])
+<<<<<<< HEAD
   const [loading, setLoading] = useState(true)
   const [loadError, setLoadError] = useState('')
 
@@ -21,10 +22,20 @@ export default function EnrollmentsPage({ notify }) {
       })
       .catch((e) => setLoadError(e.message))
       .finally(() => setLoading(false))
+=======
+
+  useEffect(() => {
+    Promise.all([api.list('students'), api.list('courses')]).then(([s, c]) => {
+      setStudents(s); setCourses(c)
+      if (s[0]) setStudentId(String(s[0].id))
+      if (c[0]) setCourseId(String(c[0].id))
+    }).catch((e) => notify(e.message, true))
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
   }, [notify])
 
   const load = useCallback(async () => {
     if (!studentId) return setEnrolled([])
+<<<<<<< HEAD
     try {
       setLoading(true)
       setEnrolled(await api.studentCourses(Number(studentId)))
@@ -34,6 +45,9 @@ export default function EnrollmentsPage({ notify }) {
     } finally {
       setLoading(false)
     }
+=======
+    try { setEnrolled(await api.studentCourses(Number(studentId))) } catch (e) { notify(e.message, true) }
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
   }, [studentId, notify])
   useEffect(() => { load() }, [load])
 
@@ -57,9 +71,13 @@ export default function EnrollmentsPage({ notify }) {
         </select>
         <button className="primary" onClick={enroll} disabled={!studentId}>Enroll student</button>
       </div>
+<<<<<<< HEAD
       {loading ? <div className="empty">Loading enrollments...</div>
         : loadError ? <div className="empty">Could not load enrollments: {loadError}</div>
         : !studentId ? <div className="empty">Add a student first to manage enrollments.</div>
+=======
+      {!studentId ? <div className="empty">Add a student first to manage enrollments.</div>
+>>>>>>> ed91328f8f040095bc44e484a26b4fad7499436a
         : enrolled.length === 0 ? <div className="empty">This student has no courses yet. Pick a course above and enroll.</div>
         : (
           <div className="wrap"><table>
