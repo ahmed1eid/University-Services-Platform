@@ -11,6 +11,7 @@ import {
 import studentsRouter from './routes/students.routes.js';
 import teachingAssistantsRouter from './routes/teaching-assistants.routes.js';
 import { toHttpError } from './modules/shared/errors.js';
+import { requireAuth } from './middlewares/requireAuth.js';
 
 const app = express();
 const apiRouter = Router();
@@ -34,12 +35,11 @@ app.use((error: unknown, _request: express.Request, response: express.Response, 
   response.status(httpError.status).json({ error: httpError.message });
 });
 
-apiRouter.use('/departments', departmentsRouter);
-apiRouter.use('/doctors', doctorsRouter);
-apiRouter.use('/courses', coursesRouter, courseStudentsRouter);
-apiRouter.use('/teaching-assistants', teachingAssistantsRouter);
-apiRouter.use('/students', studentsRouter, studentCoursesRouter);
-apiRouter.use('/enrollments', enrollmentsRouter);
-
+apiRouter.use('/departments',requireAuth, departmentsRouter);
+apiRouter.use('/doctors', requireAuth, doctorsRouter);
+apiRouter.use('/courses', requireAuth, coursesRouter, courseStudentsRouter);
+apiRouter.use('/teaching-assistants', requireAuth, teachingAssistantsRouter);
+apiRouter.use('/students', requireAuth, studentsRouter, studentCoursesRouter);
+apiRouter.use('/enrollments', requireAuth, enrollmentsRouter);
 
 export default app;

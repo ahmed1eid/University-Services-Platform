@@ -1,0 +1,6 @@
+#!/bin/sh
+# Regenerates AGENTS.md after every commit.
+ROOT="$(git rev-parse --show-toplevel 2>/dev/null)" || exit 0
+if command -v node >/dev/null 2>&1; then
+  node "$ROOT/scripts/update-progress.mjs" --quiet --reason post-commit >/dev/null 2>&1 || true
+fi
