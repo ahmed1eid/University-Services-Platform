@@ -21,9 +21,28 @@ function isDatabaseError(error: unknown): error is DatabaseError {
   );
 }
 
+// body-parser errors (malformed JSON, payload too large, ...) expose a 4xx status.
+function isClientHttpError(error: unknown): error is { status: number } {
+  return (
+    typeof error === 'object' &&
+    error !== null &&
+    'status' in error &&
+    typeof error.status === 'number' &&
+    error.status >= 400 &&
+    error.status < 500
+  );
+}
+
 export function toHttpError(error: unknown): { status: number; message: string } {
   if (error instanceof AppError) {
     return { status: error.status, message: error.message };
+  }
+
+  if (isClientHttpError(error)) {
+    return {
+      status: error.status,
+      message: error.status === 400 ? 'Invalid request body.' : 'Request could not be processed.',
+    };
   }
 
   if (isDatabaseError(error)) {

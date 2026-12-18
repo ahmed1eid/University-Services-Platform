@@ -2,13 +2,13 @@
   "info": {
     "_postman_id": "bef007ec-ae44-4e14-ac5f-1b6080f32fd7",
     "name": "University Management System API",
-    "description": "Complete Postman Collection with automated tests, dynamic variables, validation checks (409 Conflict, GPA range), and referential integrity tests for the University Management System REST API.",
+    "description": "Complete Postman Collection with automated tests, dynamic variables, validation checks (409 Conflict, GPA range), and referential integrity tests for the University Management System REST API. Includes session-based authentication (cookie login/logout), RBAC permission management, and admin user/role/permission endpoints. Run \"Login as Admin\" first; seeded default admin is admin@university.edu / Admin@12345.",
     "schema": "https://schema.getpostman.com/json/collection/v2.1.0/collection.json"
   },
   "variable": [
     {
       "key": "baseUrl",
-      "value": "http://localhost:3000",
+      "value": "http://localhost:5000",
       "type": "string"
     },
     {
@@ -50,9 +50,579 @@
       "key": "studentCode",
       "value": "2023001",
       "type": "string"
+    },
+    {
+      "key": "adminEmail",
+      "value": "admin@university.edu",
+      "type": "string"
+    },
+    {
+      "key": "adminPassword",
+      "value": "Admin@12345",
+      "type": "string"
+    },
+    {
+      "key": "adminUserId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "permStudentsReadId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "permCoursesReadId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "permEnrollmentsReadId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPermissionCode",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newPermissionId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "roleName",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newRoleId",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "staffEmail",
+      "value": "",
+      "type": "string"
+    },
+    {
+      "key": "newStaffId",
+      "value": "",
+      "type": "string"
     }
   ],
   "item": [
+    {
+      "name": "0. Authentication & Permissions (Admin)",
+      "item": [
+        {
+          "name": "Login as Admin",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/login",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "login"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"email\": \"{{adminEmail}}\",\n  \"password\": \"{{adminPassword}}\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.expect(pm.response.code).to.equal(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Returns user with roles and permissions', () => { pm.expect(res.email).to.equal(pm.collectionVariables.get('adminEmail')); pm.expect(res).to.have.property('roles'); pm.expect(res).to.have.property('permissions'); pm.expect(res).to.not.have.property('password_hash'); });",
+                  "pm.test('Session cookie is set', () => pm.expect(pm.cookies.has('usp.sid')).to.be.true);",
+                  "pm.collectionVariables.set('adminUserId', res.id);"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Get Current User (Me)",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/me",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "me"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.expect(pm.response.code).to.equal(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Returns authenticated user', () => { pm.expect(res).to.have.property('id'); pm.expect(res.permissions).to.be.an('array'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "List Permissions",
+          "request": {
+            "method": "GET",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "permissions"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.expect(pm.response.code).to.equal(200));",
+                  "const list = pm.response.json();",
+                  "pm.test('Returns permissions array', () => pm.expect(list).to.be.an('array'));",
+                  "const byCode = Object.fromEntries(list.map((p) => [p.code, p.id]));",
+                  "pm.collectionVariables.set('permStudentsReadId', byCode['students:read'] || '');",
+                  "pm.collectionVariables.set('permCoursesReadId', byCode['courses:read'] || '');",
+                  "pm.collectionVariables.set('permEnrollmentsReadId', byCode['enrollments:read'] || '');",
+                  "pm.test('Core read permissions exist', () => { pm.expect(byCode['students:read']).to.be.a('number'); pm.expect(byCode['courses:read']).to.be.a('number'); pm.expect(byCode['enrollments:read']).to.be.a('number'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Custom Permission",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/permissions",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "permissions"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"code\": \"{{newPermissionCode}}\",\n  \"description\": \"View academic reports\"\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const rand = Math.floor(100 + Math.random() * 900);",
+                  "pm.collectionVariables.set('newPermissionCode', 'reports:read' + rand);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.expect(pm.response.code).to.equal(201));",
+                  "const res = pm.response.json();",
+                  "pm.collectionVariables.set('newPermissionId', res.id);",
+                  "pm.test('Permission code matches', () => pm.expect(res.code).to.equal(pm.collectionVariables.get('newPermissionCode')));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Role (Registrar)",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"name\": \"{{roleName}}\",\n  \"description\": \"Enrollment registrar (Postman sample)\",\n  \"permission_ids\": [{{permStudentsReadId}}, {{permCoursesReadId}}, {{permEnrollmentsReadId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const rand = Math.floor(100 + Math.random() * 900);",
+                  "pm.collectionVariables.set('roleName', 'registrar' + rand);"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.expect(pm.response.code).to.equal(201));",
+                  "const res = pm.response.json();",
+                  "pm.collectionVariables.set('newRoleId', res.id);",
+                  "pm.test('Role has assigned permissions', () => pm.expect(res.permissions).to.be.an('array').with.lengthOf(3));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Create Staff User",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"full_name\": \"Registrar Staff\",\n  \"email\": \"{{staffEmail}}\",\n  \"password\": \"Registrar@123\",\n  \"is_active\": true,\n  \"role_ids\": [{{newRoleId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "prerequest",
+              "script": {
+                "exec": [
+                  "const rand = Math.floor(100 + Math.random() * 900);",
+                  "pm.collectionVariables.set('staffEmail', 'registrar' + rand + '@university.edu');"
+                ],
+                "type": "text/javascript"
+              }
+            },
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 201', () => pm.expect(pm.response.code).to.equal(201));",
+                  "const res = pm.response.json();",
+                  "pm.collectionVariables.set('newStaffId', res.id);",
+                  "pm.test('User has registrar role', () => { pm.expect(res.roles).to.be.an('array'); pm.expect(res.roles[0].name).to.equal(pm.collectionVariables.get('roleName')); pm.expect(res).to.not.have.property('password_hash'); });"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Update Role Permissions",
+          "request": {
+            "method": "PATCH",
+            "header": [
+              {
+                "key": "Content-Type",
+                "value": "application/json",
+                "type": "text"
+              },
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{newRoleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "{{newRoleId}}"
+              ]
+            },
+            "body": {
+              "mode": "raw",
+              "raw": "{\n  \"description\": \"Enrollment registrar (updated)\",\n  \"permission_ids\": [{{permStudentsReadId}}, {{permCoursesReadId}}]\n}",
+              "options": {
+                "raw": {
+                  "language": "json"
+                }
+              }
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 200', () => pm.expect(pm.response.code).to.equal(200));",
+                  "const res = pm.response.json();",
+                  "pm.test('Role description updated', () => pm.expect(res.description).to.equal('Enrollment registrar (updated)'));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: Delete Staff User",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/users/{{newStaffId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "users",
+                "{{newStaffId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204', () => pm.expect(pm.response.code).to.equal(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: Delete Role",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/roles/{{newRoleId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "roles",
+                "{{newRoleId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204', () => pm.expect(pm.response.code).to.equal(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Cleanup: Delete Permission",
+          "request": {
+            "method": "DELETE",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/permissions/{{newPermissionId}}",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "permissions",
+                "{{newPermissionId}}"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204', () => pm.expect(pm.response.code).to.equal(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        },
+        {
+          "name": "Logout",
+          "request": {
+            "method": "POST",
+            "header": [
+              {
+                "key": "Accept",
+                "value": "application/json",
+                "type": "text"
+              }
+            ],
+            "url": {
+              "raw": "{{baseUrl}}/api/auth/logout",
+              "host": [
+                "{{baseUrl}}"
+              ],
+              "path": [
+                "api",
+                "auth",
+                "logout"
+              ]
+            }
+          },
+          "event": [
+            {
+              "listen": "test",
+              "script": {
+                "exec": [
+                  "pm.test('Status code is 204', () => pm.expect(pm.response.code).to.equal(204));"
+                ],
+                "type": "text/javascript"
+              }
+            }
+          ]
+        }
+      ]
+    },
     {
       "name": "1. Departments",
       "item": [

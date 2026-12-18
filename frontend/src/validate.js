@@ -1,4 +1,5 @@
 // Validation rules aligned with the Backend API.
+import { SCHEMA } from './schema.js'
 
 const REQUIRED_CREATE = {
   departments: ['name', 'code'],
@@ -23,6 +24,10 @@ function isEmpty(value) {
   return value === undefined || value === null || String(value).trim() === ''
 }
 
+function labelFor(resource, key) {
+  return SCHEMA[resource]?.fields.find((field) => field.key === key)?.label || key
+}
+
 export function isRequired(resource, key, isEdit = false) {
   const rules = isEdit ? REQUIRED_UPDATE : REQUIRED_CREATE
   return (rules[resource] || []).includes(key)
@@ -38,12 +43,12 @@ export function validate(resource, data = {}, isEdit = false) {
 
   for (const key of requiredFields) {
     if (isEmpty(payload[key])) {
-      errors.push(`${key} is required`)
+      errors.push(`${labelFor(resource, key)} مطلوب.`)
     }
   }
 
   if (!isEmpty(payload.email) && !EMAIL.test(String(payload.email).trim())) {
-    errors.push('email is not a valid address')
+    errors.push('البريد الإلكتروني غير صالح.')
   }
 
   for (const key of ['gpa', 'total_gpa']) {
@@ -51,7 +56,7 @@ export function validate(resource, data = {}, isEdit = false) {
       const value = Number(payload[key])
 
       if (!Number.isFinite(value) || value < 0 || value > 4) {
-        errors.push(`${key} must be between 0.00 and 4.00`)
+        errors.push(`${labelFor(resource, key)} لازم يكون بين 0.00 و 4.00.`)
       }
     }
   }
@@ -64,7 +69,7 @@ export function validate(resource, data = {}, isEdit = false) {
     const level = Number(rawLevel)
 
     if (!isNumericInput || !Number.isInteger(level) || level < 1 || level > 4) {
-      errors.push('level must be a whole number from 1 to 4')
+      errors.push(`${labelFor(resource, 'level')} لازم يكون رقم صحيح من 1 إلى 4.`)
     }
   }
 

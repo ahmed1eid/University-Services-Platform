@@ -87,6 +87,62 @@
 
 ---
 
+## 7. Authentication & Authorization (Sessions + RBAC)
+
+* **الجلسات:** يعتمد النظام على `express-session` مع تخزين الجلسات في PostgreSQL (`connect-pg-simple`، الجدول `"session"`). الكوكي اسمها `usp.sid` وتكون `HttpOnly` و `SameSite=Lax` (و `Secure` في الإنتاج)، ومدة الجلسة 8 ساعات مع تجديد تلقائي عند الاستخدام.
+* **CORS:** يُقبل فقط من الأصل المحدد في `CORS_ORIGIN` (مثلاً `http://localhost:5173`) مع `Access-Control-Allow-Credentials: true`.
+* **الحماية:** كل مسارات `/api` تتطلب جلسة نشطة، ما عدا `POST /api/auth/login` و `POST /api/auth/logout`. المستخدم المعطّل (`is_active = false`) تُلغى صلاحيته فوراً حتى لو كانت الجلسة مفتوحة.
+* **شكل الأخطاء:** `{ "error": "..." }` — `401` لعدم وجود جلسة/جلسة منتهية، `403` لعدم امتلاك الصلاحية المطلوبة.
+* **الصلاحيات:** كل عملية في الـ API لها كود صلاحية بصيغة `resource:action` (مثل `students:read`، `students:create`، `students:update`، `students:delete`، `enrollments:read`، `users:create`، `roles:update`، `permissions:delete`). الأدوار (`roles`) تجمع مجموعة صلاحيات، والمستخدم يمكن أن يملك أكثر من دور، وصلاحياته الفعلية هي اتحاد صلاحيات أدواره. دور `admin` النظامي يملك تلقائياً كل الصلاحيات (بما فيها أي صلاحية جديدة تُضاف).
+* **كلمة المرور:** تُخزَّن مشفرة باستخدام `bcryptjs` (8 أحرف على الأقل). تسجيل الدخول يستخدم `session.regenerate` لمنع Session Fixation.
+* **حساب الأدمن الافتراضي:** يُنشأ عبر `npm run seed:auth` — البريد `admin@university.edu` وكلمة المرور `Admin@12345` (يمكن تغييرها بمتغيرات `ADMIN_EMAIL` / `ADMIN_PASSWORD` / `ADMIN_FULL_NAME` أو من واجهة الإدارة).
+
+| Method | Endpoint | الوصف | Body / Notes |
+| :--- | :--- | :--- | :--- |
+| `POST` | `/api/auth/login` | تسجيل الدخول وبدء الجلسة | `{ "email": "...", "password": "..." }` — يرجع بيانات المستخدم مع `roles` و `permissions` |
+| `POST` | `/api/auth/logout` | إنهاء الجلسة ومسح الكوكي | يرجع `204 No Content` |
+| `GET` | `/api/auth/me` | بيانات المستخدم الحالي وصلاحياته | يتطلب جلسة نشطة |
+
+### إدارة المستخدمين (`/api/users`) — تتطلب صلاحيات `users:*`
+
+| Method | Endpoint | الصلاحية | Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/users` | `users:read` | — |
+| `GET` | `/api/users/:id` | `users:read` | — |
+| `POST` | `/api/users` | `users:create` | `{ "full_name": "...", "email": "...", "password": "...", "is_active": true, "role_ids": [2] }` |
+| `PATCH` | `/api/users/:id` | `users:update` | أي من: `full_name`, `email`, `password`, `is_active`, `role_ids` |
+| `DELETE` | `/api/users/:id` | `users:delete` | — |
+
+* لا يمكن للمستخدم تعطيل أو حذف حسابه بنفسه، ولا يمكن إزالة/تعطيل/حذف آخر أدمن نشط.
+
+### الأدوار (`/api/roles`) — تتطلب صلاحيات `roles:*`
+
+| Method | Endpoint | الصلاحية | Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/roles` | `roles:read` | — |
+| `GET` | `/api/roles/:id` | `roles:read` | — |
+| `POST` | `/api/roles` | `roles:create` | `{ "name": "registrar", "description": "...", "permission_ids": [1, 5, 9] }` |
+| `PATCH` | `/api/roles/:id` | `roles:update` | أي من: `name`, `description`, `permission_ids` |
+| `DELETE` | `/api/roles/:id` | `roles:delete` | — |
+
+* `name` بحروف إنجليزية صغيرة/أرقام/`_`/`-` ويبدأ بحرف. دور `admin` النظامي لا يمكن حذفه أو إعادة تسميته ويحتفظ دائماً بكل الصلاحيات.
+
+### الصلاحيات (`/api/permissions`) — تتطلب صلاحيات `permissions:*`
+
+| Method | Endpoint | الصلاحية | Body |
+| :--- | :--- | :--- | :--- |
+| `GET` | `/api/permissions` | `permissions:read` | يدعم `?search=...` |
+| `GET` | `/api/permissions/:id` | `permissions:read` | — |
+| `POST` | `/api/permissions` | `permissions:create` | `{ "code": "reports:read", "description": "View reports" }` |
+| `PATCH` | `/api/permissions/:id` | `permissions:update` | `{ "description": "..." }` |
+| `DELETE` | `/api/permissions/:id` | `permissions:delete` | — |
+
+* `code` بصيغة `resource:action` بحروف إنجليزية صغيرة وأرقام و`-`. أي صلاحية جديدة تُضاف تلقائياً لدور `admin`.
+* الصلاحيات الافتراضية المُنشأة بالـ Seed (35 صلاحية): `read/create/update/delete` لكل من `departments`, `doctors`, `courses`, `teaching-assistants`, `students`, `users`, `roles`, `permissions`، و `read/create/delete` لـ `enrollments`.
+* **ربط صلاحيات القراءة بالواجهة:** صفحات القوائم تتطلب `<resource>:read`، وصفحة التسجيلات تتطلب `enrollments:read` + `students:read` + `courses:read`، ولوحة المعلومات تتطلب صلاحيات القراءة للموارد الخمسة الأساسية. تقرير الطالب `/api/students/:id/courses` يقبل `students:read` أو `enrollments:read`، وتقرير المادة `/api/courses/:id/students` يقبل `courses:read` أو `enrollments:read`.
+
+---
+
 ## ملاحظات تقنية للتنفيذ (Implementation Notes)
 
 * **التحقق من المدخلات (Validation):**

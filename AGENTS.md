@@ -2,7 +2,7 @@
 
 > **اقرأ هذا الملف أولاً قبل أي شغل.** هذا الملف يتم توليده تلقائياً بواسطة `scripts/update-progress.mjs` — لا تعدله يدوياً.
 >
-> آخر تحديث: 2026-12-18 18:01 | الفرع: `main` | آخر Commit: `e5f4e28 2026-12-01 Update dashboard UI.`
+> آخر تحديث: 2026-12-18 19:23 | الفرع: `main` | آخر Commit: `33f82f8 2026-12-18 test code`
 
 ---
 
@@ -22,7 +22,7 @@
 - **الواجهة:** تنقّل عبر `window.location.hash` بدون React Router، وتدعم وضع Mock عندما لا يوجد API Base URL.
 - **خطة المصادقة الجارية:** `session_authentication_implementation_plan.md`.
 - **وصف تفصيلي:** `PROJECT_STRUCTURE.md` | **توثيق API:** `university_api_documentation.md` | **Postman:** `university_management_api.postman_collection.json`.
-- **حالة قاعدة البيانات الحيّة:** متصل ✅ — الجداول: `departments`, `courses`, `teaching_assistants`, `student_courses`, `doctors`, `students`, `session`
+- **حالة قاعدة البيانات الحيّة:** متصل ✅ — الجداول: `departments`, `courses`, `teaching_assistants`, `student_courses`, `doctors`, `students`, `session`, `roles`, `role_permissions`, `permissions`, `users`, `user_roles`
 
 ---
 
@@ -53,6 +53,7 @@ npm start
 
 **آخر Commits:**
 
+- `33f82f8` (2026-12-18) test code
 - `e5f4e28` (2026-12-01) Update dashboard UI.
 - `d81c5e2` (2026-12-01) Update CI file.
 - `549fa6e` (2026-12-01) Finish testing and fix all errors in the frontend.
@@ -60,96 +61,141 @@ npm start
 - `e2c5b5b` (2026-12-01) Resolve merge conflicts with main
 - `f66700e` (2026-12-01) Update CI file
 - `24b367b` (2026-11-30) Fix front-end errors and integrate with APIs
-- `ed91328` (2026-11-30) Merge pull request #8 from ahmed1eid/khad1jaa
 
 **تغييرات غير ملتزمة حالياً:**
 
+- `AGENTS.md` (معدّل)
+- `DB/DB.md` (معدّل)
+- `DB/auth_schema.sql` (مضاف (staged))
+- `PROJECT_STRUCTURE.md` (معدّل)
 - `backend/package-lock.json` (معدّل)
 - `backend/package.json` (معدّل)
 - `backend/src/app.ts` (معدّل)
-- `package.json` (معدّل)
-- `.githooks/` (ملف/مجلد جديد غير متتبَّع)
-- `AGENTS.md` (ملف/مجلد جديد غير متتبَّع)
-- `PROJECT_STRUCTURE.md` (ملف/مجلد جديد غير متتبَّع)
-- `backend/.env.example` (ملف/مجلد جديد غير متتبَّع)
-- `backend/src/middlewares/` (ملف/مجلد جديد غير متتبَّع)
-- `backend/src/types/express-session.d.ts` (ملف/مجلد جديد غير متتبَّع)
-- `frontend/.env.example` (ملف/مجلد جديد غير متتبَّع)
-- `scripts/` (ملف/مجلد جديد غير متتبَّع)
-- `session_authentication_implementation_plan.md` (ملف/مجلد جديد غير متتبَّع)
-- `start.cmd` (ملف/مجلد جديد غير متتبَّع)
-- `start.mjs` (ملف/مجلد جديد غير متتبَّع)
-- `start.sh` (ملف/مجلد جديد غير متتبَّع)
+- `backend/src/constants/auth.ts` (مضاف (staged))
+- `backend/src/constants/permissions.ts` (مضاف (staged))
+- `backend/src/controllers/auth.controller.ts` (مضاف (staged))
+- `backend/src/controllers/permissions.controller.ts` (مضاف (staged))
+- `backend/src/controllers/roles.controller.ts` (مضاف (staged))
+- `backend/src/controllers/users.controller.ts` (مضاف (staged))
+- `backend/src/middlewares/requireAuth.ts` (معدّل)
+- `backend/src/middlewares/requirePermission.ts` (مضاف (staged))
+- `backend/src/middlewares/requireRole.ts` (معدّل)
+- `backend/src/modules/auth.repository.ts` (مضاف (staged))
+- `backend/src/modules/permissions.repository.ts` (مضاف (staged))
+- `backend/src/modules/roles.repository.ts` (مضاف (staged))
+- `backend/src/modules/shared/errors.ts` (معدّل)
+- `backend/src/modules/users.repository.ts` (مضاف (staged))
+- `backend/src/routes/auth.routes.ts` (مضاف (staged))
+- `backend/src/routes/courses.routes.ts` (معدّل)
+- `backend/src/routes/departments.routes.ts` (معدّل)
+- `backend/src/routes/doctors.routes.ts` (معدّل)
+- `backend/src/routes/enrollments.routes.ts` (معدّل)
+- `backend/src/routes/permissions.routes.ts` (مضاف (staged))
+- `backend/src/routes/roles.routes.ts` (مضاف (staged))
+- `backend/src/routes/students.routes.ts` (معدّل)
+- `backend/src/routes/teaching-assistants.routes.ts` (معدّل)
+- `backend/src/routes/users.routes.ts` (مضاف (staged))
+- `backend/src/scripts/seed-auth.ts` (مضاف (staged))
+- `backend/src/services/auth.service.ts` (مضاف (staged))
+- `backend/src/services/permissions.service.ts` (مضاف (staged))
+- `backend/src/services/roles.service.ts` (مضاف (staged))
+- `backend/src/services/users.service.ts` (مضاف (staged))
+- `backend/src/types/auth.types.ts` (مضاف (staged))
+- `backend/src/types/express-session.d.ts` (معدّل)
+- `backend/src/types/permissions.types.ts` (مضاف (staged))
+- `backend/src/types/roles.types.ts` (مضاف (staged))
+- `backend/src/types/users.types.ts` (مضاف (staged))
+- `backend/test/controllers/auth.controller.test.ts` (مضاف (staged))
+- `backend/test/middlewares/auth.middleware.test.ts` (مضاف (staged))
+- `backend/test/modules/auth.service.test.ts` (مضاف (staged))
+- `backend/test/modules/permissions.service.test.ts` (مضاف (staged))
+- `backend/test/modules/roles.service.test.ts` (مضاف (staged))
+- `backend/test/modules/users.service.test.ts` (مضاف (staged))
+- `frontend/index.html` (معدّل)
+- `frontend/src/App.jsx` (معدّل)
+- `frontend/src/Dashboard.css` (معدّل)
+- `frontend/src/api.js` (معدّل)
+- `frontend/src/components/AdminPage.jsx` (مضاف (staged))
+- `frontend/src/components/Dashboard.jsx` (معدّل)
+- `frontend/src/components/EnrollmentsPage.jsx` (معدّل)
+- `frontend/src/components/FormDialog.jsx` (معدّل)
+- `frontend/src/components/Icons.jsx` (مضاف (staged))
+- `frontend/src/components/LoginPage.jsx` (مضاف (staged))
+- `frontend/src/components/ResourcePage.jsx` (معدّل)
+- `frontend/src/components/StudentDetails.jsx` (معدّل)
+- `frontend/src/context/AuthContext.jsx` (مضاف (staged))
+- `frontend/src/index.css` (معدّل)
+- `frontend/src/main.jsx` (معدّل)
+- `frontend/src/schema.js` (معدّل)
+- `frontend/src/validate.js` (معدّل)
+- `university_api_documentation.md` (معدّل)
+- `university_management_api.postman_collection.json` (معدّل)
 
 ---
 
-## 4. نسبة الإنجاز: 6/32 (19%)
+## 4. نسبة الإنجاز: 30/32 (94%)
 
-`████░░░░░░░░░░░░░░░░` 19%
+`███████████████████░` 94%
 
 ### المرحلة 1 — قاعدة البيانات
 
-- [ ] ⬜ متبقي **جدول `users` + حساب admin مبدئي** — غير موجود في قاعدة البيانات الفعلية وغير مُوثّق في DB/DB.md. أنشئ الجدول (id, email UNIQUE, password_hash, role, student_id NULL, doctor_id NULL, created_at) وأضف Seed لحساب admin.
-- [x] ✅ تم **جدول الجلسات `session` لتخزين connect-pg-simple** — موجود في قاعدة البيانات الفعلية لكنه غير مُوثّق في DB/DB.md.
-- [ ] ⬜ متبقي **توثيق جداول المصادقة في `DB/DB.md`** — أضف تعريف CREATE TABLE لكل من users و session إلى DB/DB.md.
+- [x] ✅ تم **جدول `users` + حساب admin مبدئي** — موجود في قاعدة البيانات الفعلية ومُوثّق في DB/DB.md.
+- [x] ✅ تم **جدول الجلسات `session` لتخزين connect-pg-simple** — موجود في قاعدة البيانات الفعلية.
+- [x] ✅ تم **توثيق جداول المصادقة في `DB/DB.md`** — الجدولان موثقان في DB/DB.md.
 
 ### المرحلة 2 — إعدادات الخادم والجلسات
 
 - [x] ✅ تم **حزمة `express-session` + أنواعها مثبتة** — مثبتة في backend/package.json.
-- [ ] ⬜ متبقي **حزمة `connect-pg-simple` لتخزين الجلسات في PostgreSQL** — غير مثبتة. نفّذ: cd backend && npm i connect-pg-simple && npm i -D @types/connect-pg-simple
-- [ ] ⬜ متبقي **حزمة تشفير كلمات المرور (bcrypt / bcryptjs / argon2)** — غير مثبتة. نفّذ: cd backend && npm i bcryptjs (أو bcrypt/argon2) وثبّت أنواعها إن لزم.
-- [ ] ⬜ متبقي **تهيئة middleware الجلسات في `backend/src/app.ts`** — app.ts لا يستورد ولا يهيّئ express-session؛ يجب إضافته قبل المسارات مع store و cookie (httpOnly, sameSite: lax, secure في الإنتاج).
+- [x] ✅ تم **حزمة `connect-pg-simple` لتخزين الجلسات في PostgreSQL** — مثبتة.
+- [x] ✅ تم **حزمة تشفير كلمات المرور (bcrypt / bcryptjs / argon2)** — المكتبة المستخدمة: bcryptjs.
+- [x] ✅ تم **تهيئة middleware الجلسات في `backend/src/app.ts`** — express-session مُركّب في app.ts.
 - [ ] ⬜ متبقي **تقييد CORS على `CORS_ORIGIN` مع `credentials: true`** — app.ts ما زال يرسل Access-Control-Allow-Origin: * بدون credentials؛ عدّله ليقرأ CORS_ORIGIN ويضيف Access-Control-Allow-Credentials: true.
-- [ ] ⬜ متبقي **`SESSION_SECRET` في `backend/.env`** — غير موجود في backend/.env. أضف SESSION_SECRET بقيمة عشوائية طويلة (مثلاً: node -e "console.log(require('crypto').randomBytes(48).toString('hex'))").
-- [ ] ⬜ متبقي **`CORS_ORIGIN` في `backend/.env`** — غير موجود. أضف CORS_ORIGIN=http://localhost:5173 إلى backend/.env.
+- [x] ✅ تم **`SESSION_SECRET` في `backend/.env`** — موجود.
+- [x] ✅ تم **`CORS_ORIGIN` في `backend/.env`** — موجود.
 
 ### المرحلة 3 — وحدة المصادقة والوسائط
 
 - [x] ✅ تم **توسيع أنواع الجلسة في `backend/src/types/express-session.d.ts`** — موجود ويضيف user إلى SessionData.
-- [x] ✅ تم **Middleware `requireAuth`** — موجود في backend/src/middlewares/requireAuth.ts — ومربوط حالياً على كل مسارات /api، لكن لأن الجلسات غير مهيأة فكل الطلبات ترجع 401.
+- [x] ✅ تم **Middleware `requireAuth`** — موجود في backend/src/middlewares/requireAuth.ts.
 - [x] ✅ تم **Middleware `requireRole`** — موجود في backend/src/middlewares/requireRole.ts لكنه غير مستخدم في أي Route حتى الآن.
-- [ ] ⬜ متبقي **أنواع المصادقة `auth.types.ts` (LoginInput, SessionUser...)** — أنشئ auth.types.ts داخل وحدة auth.
-- [ ] ⬜ متبقي **طبقة المستودع `auth.repository.ts` (استعلامات users)** — أنشئ auth.repository.ts لجلب المستخدم بالبريد وتسجيل الجلسات/المستخدمين حسب الحاجة.
-- [ ] ⬜ متبقي **طبقة الخدمة `auth.service.ts` (التحقق من كلمة المرور وتجهيز الجلسة)** — أنشئ auth.service.ts للتحقق من البريد/كلمة المرور (بمكتبة تشفير) وتجهيز SessionUser.
-- [ ] ⬜ متبقي **طبقة التحكم `auth.controller.ts` (login / logout / me)** — أنشئ auth.controller.ts بمعالجات login و logout و me واستخدم req.session.regenerate عند الدخول.
-- [ ] ⬜ متبقي **مسارات `auth.routes.ts` (POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me)** — أنشئ auth.routes.ts واربطها في app.ts.
-- [ ] ⬜ متبقي **تركيب مسارات `/api/auth` في `backend/src/app.ts`** — أضف apiRouter.use('/auth', authRouter) قبل أو بعد requireAuth (مسارات auth نفسها يجب ألا تكون محمية بـ requireAuth عدا /me).
+- [x] ✅ تم **أنواع المصادقة `auth.types.ts` (LoginInput, SessionUser...)** — موجودة.
+- [x] ✅ تم **طبقة المستودع `auth.repository.ts` (استعلامات users)** — موجود.
+- [x] ✅ تم **طبقة الخدمة `auth.service.ts` (التحقق من كلمة المرور وتجهيز الجلسة)** — موجودة مع مكتبة تشفير.
+- [x] ✅ تم **طبقة التحكم `auth.controller.ts` (login / logout / me)** — موجود.
+- [x] ✅ تم **مسارات `auth.routes.ts` (POST /api/auth/login, POST /api/auth/logout, GET /api/auth/me)** — موجودة.
+- [x] ✅ تم **تركيب مسارات `/api/auth` في `backend/src/app.ts`** — مُركّبة.
 - [x] ✅ تم **تطبيق `requireAuth` على مسارات `/api` المحمية** — مطبّق على مسارات departments/doctors/courses/teaching-assistants/students/enrollments.
 - [ ] ⬜ متبقي **تطبيق `requireRole` على عمليات الكتابة (POST/PATCH/DELETE)** — لم يُطبّق requireRole على أي Route بعد. أضفه لعمليات POST/PATCH/DELETE حسب الصلاحيات المتفق عليها.
 
 ### المرحلة 4 — الواجهة الأمامية
 
-- [ ] ⬜ متبقي **`frontend/src/api.js`: إضافة `credentials: 'include'`** — أضف credentials: 'include' إلى fetch في دالة http داخل frontend/src/api.js.
-- [ ] ⬜ متبقي **`frontend/src/api.js`: معالجة استجابة 401 وإرجاع المستخدم لشاشة الدخول** — أضف معالجة لحالة 401 في api.js (إشعار AuthContext لإظهار LoginPage).
-- [ ] ⬜ متبقي **إنشاء `AuthContext.jsx` (جلب /api/auth/me عند التحميل + login/logout)** — أنشئ frontend/src/context/AuthContext.jsx.
-- [ ] ⬜ متبقي **إنشاء `LoginPage.jsx`** — أنشئ frontend/src/components/LoginPage.jsx.
-- [ ] ⬜ متبقي **ربط AuthContext و LoginPage في `App.jsx`** — غلّف التطبيق بـ AuthProvider واعرض LoginPage عند عدم وجود جلسة.
-- [ ] ⬜ متبقي **إخفاء/تعطيل أزرار الإضافة والتعديل حسب الدور في `ResourcePage.jsx`** — حدّث ResourcePage.jsx ليعتمد على دور المستخدم من AuthContext.
+- [x] ✅ تم **`frontend/src/api.js`: إضافة `credentials: 'include'`** — مضاف.
+- [x] ✅ تم **`frontend/src/api.js`: معالجة استجابة 401 وإرجاع المستخدم لشاشة الدخول** — مضافة.
+- [x] ✅ تم **إنشاء `AuthContext.jsx` (جلب /api/auth/me عند التحميل + login/logout)** — موجود.
+- [x] ✅ تم **إنشاء `LoginPage.jsx`** — موجودة.
+- [x] ✅ تم **ربط AuthContext و LoginPage في `App.jsx`** — مربوط.
+- [x] ✅ تم **إخفاء/تعطيل أزرار الإضافة والتعديل حسب الدور في `ResourcePage.jsx`** — مضاف.
 
 ### المرحلة 5 — الاختبارات والتوثيق
 
-- [ ] ⬜ متبقي **اختبارات Backend لوحدة المصادقة (login ناجح/فاشل، logout، me، 401/403)** — لا توجد اختبارات auth في backend/test حتى الآن.
-- [ ] ⬜ متبقي **تحديث اختبارات المسارات الحالية للتعامل مع الجلسات (401/403)** — لا توجد اختبارات تتعامل مع الجلسات. بعد تفعيل requireAuth تحقق من أن اختبارات التكامل/المسارات تمرر الكوكي وتغطي 401/403.
-- [ ] ⬜ متبقي **تحديث `university_api_documentation.md` بمسارات /api/auth** — التوثيق لا يذكر مسارات المصادقة بعد.
-- [ ] ⬜ متبقي **تحديث مجموعة Postman بمسارات /api/auth** — مجموعة Postman لا تحتوي على مسارات auth.
-- [ ] ⬜ متبقي **تحديث `PROJECT_STRUCTURE.md` (إزالة أن الواجهة لا تحتاج مصادقة)** — PROJECT_STRUCTURE.md ما زال يذكر أن Frontend لا يحتاج Authentication وأن CORS يسمح بكل Origins.
+- [x] ✅ تم **اختبارات Backend لوحدة المصادقة (login ناجح/فاشل، logout، me، 401/403)** — موجودة.
+- [x] ✅ تم **تحديث اختبارات المسارات الحالية للتعامل مع الجلسات (401/403)** — الاختبارات تشير إلى session/cookie.
+- [x] ✅ تم **تحديث `university_api_documentation.md` بمسارات /api/auth** — محدّث.
+- [x] ✅ تم **تحديث مجموعة Postman بمسارات /api/auth** — محدّثة.
+- [x] ✅ تم **تحديث `PROJECT_STRUCTURE.md` (إزالة أن الواجهة لا تحتاج مصادقة)** — محدّث.
 
 ---
 
 ## 5. المتبقي — الخطوات التالية المقترحة
 
-1. جدول `users` + حساب admin مبدئي — غير موجود في قاعدة البيانات الفعلية وغير مُوثّق في DB/DB.md. أنشئ الجدول (id, email UNIQUE, password_hash, role, student_id NULL, doctor_id NULL, created_at) وأضف Seed لحساب admin.
-2. توثيق جداول المصادقة في `DB/DB.md` — أضف تعريف CREATE TABLE لكل من users و session إلى DB/DB.md.
-3. حزمة `connect-pg-simple` لتخزين الجلسات في PostgreSQL — غير مثبتة. نفّذ: cd backend && npm i connect-pg-simple && npm i -D @types/connect-pg-simple
-4. حزمة تشفير كلمات المرور (bcrypt / bcryptjs / argon2) — غير مثبتة. نفّذ: cd backend && npm i bcryptjs (أو bcrypt/argon2) وثبّت أنواعها إن لزم.
+1. تقييد CORS على `CORS_ORIGIN` مع `credentials: true` — app.ts ما زال يرسل Access-Control-Allow-Origin: * بدون credentials؛ عدّله ليقرأ CORS_ORIGIN ويضيف Access-Control-Allow-Credentials: true.
+2. تطبيق `requireRole` على عمليات الكتابة (POST/PATCH/DELETE) — لم يُطبّق requireRole على أي Route بعد. أضفه لعمليات POST/PATCH/DELETE حسب الصلاحيات المتفق عليها.
 
 ---
 
 ## 6. تحذيرات وأمور تحتاج انتباه
 
-1. ⚠️ **كل مسارات `/api` ترجع 401 حالياً**: `requireAuth` مربوط في `app.ts` بينما middleware `express-session` غير مهيأ، لذلك `req.session` غير موجود.
-2. ⚠️ الأدوار المعرّفة في `express-session.d.ts` هي `'doctor' | 'student'` بينما الخطة تتطلب `admin` / `staff` / `student` — وحّد تسمية الأدوار قبل بناء وحدة auth و `requireRole`.
-3. ⚠️ وسائط `requireAuth` / `requireRole` تُرجع `{ success: false, message }` بينما باقي الـ API يُرجع `{ error }` — وحّد شكل الاستجابة.
+1. ⚠️ الجلسات مهيأة لكن CORS ما زال غير مضبوط على CORS_ORIGIN مع credentials: true.
 
 ---
 

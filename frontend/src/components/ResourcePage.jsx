@@ -1,8 +1,10 @@
 import { useCallback, useEffect, useState } from 'react'
 import * as api from '../api.js'
-import { SCHEMA, LABEL } from '../schema.js'
+import { SCHEMA, LABEL, ITEM_NAMES } from '../schema.js'
+import { useAuth } from '../context/AuthContext.jsx'
 import FormDialog from './FormDialog.jsx'
 import StudentDetails from './StudentDetails.jsx'
+import Icon from './Icons.jsx'
 
 const show = (key, v) =>
   v == null || v === ''
@@ -13,6 +15,11 @@ const show = (key, v) =>
 
 export default function ResourcePage({ name, notify }) {
   const cfg = SCHEMA[name]
+  const { can } = useAuth()
+  const canCreate = can(`${name}:create`)
+  const canUpdate = can(`${name}:update`)
+  const canDelete = can(`${name}:delete`)
+  const hasRowActions = canUpdate || canDelete || name === 'students'
   const [rows, setRows] = useState([])
   const [refData, setRefData] = useState({})
   const [departments, setDepartments] = useState([])
@@ -25,25 +32,31 @@ export default function ResourcePage({ name, notify }) {
 
   const reloadReferences = useCallback(async () => {
     const refs = [...new Set(cfg.fields.filter((f) => f.ref).map((f) => f.ref))]
-    const pairs = await Promise.all(
-      refs.map(async (resource) => [resource, await api.list(resource)])
+    const readableRefs = refs.filter((resource) => can(`${resource}:read`))
+    if (readableRefs.length === 0) {
+      setRefData({})
+      return
+    }
+    const settled = await Promise.allSettled(readableRefs.map((resource) => api.list(resource)))
+    setRefData(
+      Object.fromEntries(
+        readableRefs.map((resource, index) => {
+          const result = settled[index]
+          return [
+            resource,
+            result.status === 'fulfilled' && Array.isArray(result.value) ? result.value : [],
+          ]
+        })
+      )
     )
-    setRefData(Object.fromEntries(pairs))
-  }, [cfg])
+  }, [cfg, can])
 
   useEffect(() => {
     let active = true
-    reloadReferences()
-      .then(() => {
-        if (!active) return
-        setLoadError('')
-      })
-      .catch((e) => {
-        if (!active) return
-        setLoadError(e.message)
-      })
 
-    if (cfg.filter) {
+    reloadReferences()
+
+    if (cfg.filter && can('departments:read')) {
       api
         .list('departments')
         .then((listRows) => {
@@ -55,7 +68,7 @@ export default function ResourcePage({ name, notify }) {
     return () => {
       active = false
     }
-  }, [cfg, reloadReferences])
+  }, [cfg, reloadReferences, can])
 
   const load = useCallback(async () => {
     setLoading(true)
@@ -117,45 +130,54 @@ export default function ResourcePage({ name, notify }) {
       }
 
       setEditing(null)
-      notify?.('Saved')
+      notify?.('تم الحفظ بنجاح.')
       await reloadReferences()
       await load()
     })
 
   const del = (r) =>
     attempt(async () => {
-      if (!confirm('Delete this record? Related data may also be removed.')) return
+      if (
+        !confirm(
+          `هل أنت متأكد من حذف هذا ال${ITEM_NAMES[name] || 'سجل'}؟ قد يتم حذف بيانات مرتبطة به.`
+        )
+      ) {
+        return
+      }
 
       await api.remove(name, r.id)
-      notify?.('Deleted')
+      notify?.('تم الحذف بنجاح.')
       await reloadReferences()
       await load()
     })
 
   return (
     <>
-      <div className="head">
+      <div className="page-head">
         <div>
           <h2>{cfg.title}</h2>
-          <p className="sub">{cfg.sub}</p>
+          <p className="page-sub">{cfg.sub}</p>
         </div>
 
-        <div className="tools">
-          <input
-            type="search"
-            placeholder="Search…"
-            aria-label="Search"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-          />
+        <div className="toolbar">
+          <div className="search-box">
+            <Icon name="search" size={17} />
+            <input
+              type="search"
+              placeholder={`ابحث في ${cfg.title}...`}
+              aria-label="بحث"
+              value={search}
+              onChange={(e) => setSearch(e.target.value)}
+            />
+          </div>
 
-          {cfg.filter && (
+          {cfg.filter && departments.length > 0 && (
             <select
-              aria-label="Filter by department"
+              aria-label="تصفية حسب القسم"
               value={dept}
               onChange={(e) => setDept(e.target.value)}
             >
-              <option value="">All departments</option>
+              <option value="">كل الأقسام</option>
               {departments.map((d) => (
                 <option key={d.id} value={d.id}>
                   {d.name}
@@ -164,39 +186,66 @@ export default function ResourcePage({ name, notify }) {
             </select>
           )}
 
-          <button
-            type="button"
-            className="primary"
-            onClick={(event) => {
-              event.preventDefault()
-              setEditing({})
-            }}
-          >
-            Add
-          </button>
+          {canCreate && (
+            <button
+              type="button"
+              className="btn btn-primary"
+              onClick={(event) => {
+                event.preventDefault()
+                setEditing({})
+              }}
+            >
+              <Icon name="plus" size={17} />
+              إضافة {ITEM_NAMES[name]}
+            </button>
+          )}
         </div>
       </div>
 
       {loading ? (
-        <div className="empty">Loading {cfg.title.toLowerCase()}...</div>
+        <div className="state-box" role="status">
+          <span className="spinner" aria-hidden="true" />
+          <span>جاري تحميل {cfg.title}...</span>
+        </div>
       ) : loadError ? (
-        <div className="empty">
-          Could not load data: {loadError}. Check the API base URL, or clear it
-          to use demo data.
+        <div className="state-box">
+          <span className="state-icon">
+            <Icon name="alert" size={22} />
+          </span>
+          <strong>تعذر تحميل البيانات</strong>
+          <span>{loadError}</span>
+          <button type="button" className="btn btn-sm" onClick={() => load()}>
+            <Icon name="refresh" size={15} />
+            حاول تاني
+          </button>
         </div>
       ) : rows.length === 0 ? (
-        <div className="empty">
-          No {cfg.title.toLowerCase()} found. Use “Add” to create the first one.
+        <div className="state-box">
+          <span className="state-icon">
+            <Icon name="info" size={22} />
+          </span>
+          <strong>مفيش {cfg.title} للعرض</strong>
+          <span>
+            {canCreate
+              ? `اضغط على «إضافة ${ITEM_NAMES[name]}» لعمل أول سجل.`
+              : 'مفيش سجلات متاحة حالياً.'}
+          </span>
+          {canCreate && (
+            <button type="button" className="btn btn-primary btn-sm" onClick={() => setEditing({})}>
+              <Icon name="plus" size={15} />
+              إضافة {ITEM_NAMES[name]}
+            </button>
+          )}
         </div>
       ) : (
-        <div className="wrap">
-          <table>
+        <div className="table-wrap">
+          <table className="data-table">
             <thead>
               <tr>
                 {cfg.fields.map((f) => (
                   <th key={f.key}>{f.label}</th>
                 ))}
-                <th>Actions</th>
+                {hasRowActions && <th>إجراءات</th>}
               </tr>
             </thead>
 
@@ -204,40 +253,49 @@ export default function ResourcePage({ name, notify }) {
               {rows.map((r) => (
                 <tr key={r.id}>
                   {cfg.fields.map((f) => (
-                    <td key={f.key}>
-                      {f.ref
-                        ? refName(f.ref, r[f.key])
-                        : show(f.key, r[f.key])}
+                    <td key={f.key} data-label={f.label}>
+                      {f.ref ? refName(f.ref, r[f.key]) : show(f.key, r[f.key])}
                     </td>
                   ))}
 
-                  <td className="act">
-                    {name === 'students' && (
-                      <button
-                        type="button"
-                        className="small"
-                        onClick={() => setViewing(r)}
-                      >
-                        View Details
-                      </button>
-                    )}
+                  {hasRowActions && (
+                    <td className="actions" data-label="إجراءات">
+                      <div className="row-actions">
+                        {name === 'students' && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost"
+                            onClick={() => setViewing(r)}
+                          >
+                            <Icon name="eye" size={15} />
+                            التفاصيل
+                          </button>
+                        )}
 
-                    <button
-                      type="button"
-                      className="small"
-                      onClick={() => setEditing(r)}
-                    >
-                      Edit
-                    </button>
+                        {canUpdate && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-ghost"
+                            onClick={() => setEditing(r)}
+                          >
+                            <Icon name="edit" size={14} />
+                            تعديل
+                          </button>
+                        )}
 
-                    <button
-                      type="button"
-                      className="small danger"
-                      onClick={() => del(r)}
-                    >
-                      Delete
-                    </button>
-                  </td>
+                        {canDelete && (
+                          <button
+                            type="button"
+                            className="btn btn-sm btn-danger"
+                            onClick={() => del(r)}
+                          >
+                            <Icon name="trash" size={14} />
+                            حذف
+                          </button>
+                        )}
+                      </div>
+                    </td>
+                  )}
                 </tr>
               ))}
             </tbody>

@@ -1,9 +1,8 @@
-
 import { useEffect, useState } from 'react'
 import * as api from '../api.js'
+import Icon from './Icons.jsx'
 
-const display = (value) =>
-  value == null || value === '' ? '—' : String(value)
+const display = (value) => (value == null || value === '' ? '—' : String(value))
 
 const formatDate = (value) => {
   if (!value) return '—'
@@ -11,7 +10,7 @@ const formatDate = (value) => {
   const date = new Date(value)
   if (Number.isNaN(date.getTime())) return String(value)
 
-  return date.toLocaleDateString()
+  return date.toLocaleDateString('ar-EG')
 }
 
 export default function StudentDetails({ student, departmentName, onClose }) {
@@ -30,7 +29,7 @@ export default function StudentDetails({ student, departmentName, onClose }) {
         const data = await api.studentCourses(Number(student.id))
         if (active) setCourses(Array.isArray(data) ? data : [])
       } catch (err) {
-        if (active) setError(err.message || 'Could not load student courses.')
+        if (active) setError(err.message || 'تعذر تحميل مقررات الطالب.')
       } finally {
         if (active) setLoading(false)
       }
@@ -66,104 +65,112 @@ export default function StudentDetails({ student, departmentName, onClose }) {
         aria-labelledby="student-details-title"
       >
         <div className="details-header">
-          <div>
-            <h3 id="student-details-title">Student Details</h3>
-            <p className="sub">Complete academic information</p>
+          <div className="modal-title">
+            <span className="modal-icon" aria-hidden="true">
+              <Icon name="user" size={19} />
+            </span>
+            <div>
+              <h3 id="student-details-title">بيانات الطالب</h3>
+              <p className="page-sub">كل المعلومات الأكاديمية للطالب.</p>
+            </div>
           </div>
 
           <button
             type="button"
-            className="details-close"
+            className="icon-btn details-close"
             onClick={onClose}
-            aria-label="Close student details"
+            aria-label="إغلاق بيانات الطالب"
           >
-            ×
+            <Icon name="close" size={18} />
           </button>
         </div>
 
         <div className="details-section">
-          <h4>Personal Information</h4>
+          <h4>
+            <Icon name="user" size={15} />
+            البيانات الشخصية
+          </h4>
 
           <div className="details-grid">
             <div className="details-item">
-              <span>Full name</span>
+              <span>الاسم بالكامل</span>
               <strong>{display(student.full_name)}</strong>
             </div>
 
             <div className="details-item">
-              <span>Student code</span>
+              <span>كود الطالب</span>
               <strong>{display(student.student_code)}</strong>
             </div>
 
             <div className="details-item">
-              <span>Email</span>
-              <strong>{display(student.email)}</strong>
+              <span>البريد الإلكتروني</span>
+              <strong dir="ltr">{display(student.email)}</strong>
             </div>
 
             <div className="details-item">
-              <span>Department</span>
+              <span>القسم</span>
               <strong>{display(departmentName)}</strong>
             </div>
           </div>
         </div>
 
         <div className="details-section">
-          <h4>Academic Information</h4>
+          <h4>
+            <Icon name="courses" size={15} />
+            البيانات الأكاديمية
+          </h4>
 
-          <div className="details-grid">
+          <div className="details-grid three">
             <div className="details-item">
-              <span>Level</span>
+              <span>المستوى</span>
               <strong>{display(student.level)}</strong>
             </div>
 
             <div className="details-item">
-              <span>GPA</span>
-              <strong>
-                {student.gpa == null ? '—' : Number(student.gpa).toFixed(2)}
-              </strong>
+              <span>المعدل التراكمي (GPA)</span>
+              <strong>{student.gpa == null ? '—' : Number(student.gpa).toFixed(2)}</strong>
             </div>
 
             <div className="details-item">
-              <span>Total GPA</span>
+              <span>المعدل الكلي (Total GPA)</span>
               <strong>
-                {student.total_gpa == null
-                  ? '—'
-                  : Number(student.total_gpa).toFixed(2)}
+                {student.total_gpa == null ? '—' : Number(student.total_gpa).toFixed(2)}
               </strong>
             </div>
           </div>
         </div>
 
         <div className="details-section">
-          <h4>Enrolled Courses</h4>
+          <h4>
+            <Icon name="enrollments" size={15} />
+            المقررات المسجلة
+          </h4>
 
           {loading ? (
-            <p className="details-message">Loading courses...</p>
+            <p className="details-message">جاري تحميل المقررات...</p>
           ) : error ? (
             <p className="details-error">{error}</p>
           ) : courses.length === 0 ? (
-            <p className="details-message">
-              This student is not enrolled in any courses yet.
-            </p>
+            <p className="details-message">الطالب مش مسجل في أي مقررات لسه.</p>
           ) : (
-            <div className="wrap">
-              <table>
+            <div className="table-wrap">
+              <table className="data-table">
                 <thead>
                   <tr>
-                    <th>Course code</th>
-                    <th>Course name</th>
-                    <th>Level</th>
-                    <th>Enrolled on</th>
+                    <th>كود المقرر</th>
+                    <th>اسم المقرر</th>
+                    <th>المستوى</th>
+                    <th>تاريخ التسجيل</th>
                   </tr>
                 </thead>
 
                 <tbody>
                   {courses.map((course) => (
                     <tr key={course.id}>
-                      <td>{display(course.code)}</td>
-                      <td>{display(course.name)}</td>
-                      <td>{display(course.level)}</td>
-                      <td>{formatDate(course.enrolled_at)}</td>
+                      <td data-label="كود المقرر">{display(course.code)}</td>
+                      <td data-label="اسم المقرر">{display(course.name)}</td>
+                      <td data-label="المستوى">{display(course.level)}</td>
+                      <td data-label="تاريخ التسجيل">{formatDate(course.enrolled_at)}</td>
                     </tr>
                   ))}
                 </tbody>
@@ -173,8 +180,9 @@ export default function StudentDetails({ student, departmentName, onClose }) {
         </div>
 
         <div className="details-footer">
-          <button type="button" className="primary" onClick={onClose}>
-            Close
+          <button type="button" className="btn btn-primary" onClick={onClose}>
+            <Icon name="check" size={16} />
+            إغلاق
           </button>
         </div>
       </section>

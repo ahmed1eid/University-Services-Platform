@@ -7,9 +7,10 @@
 - **Frontend:** React 19 + Vite.
 - **Backend:** Node.js + Express 5 + TypeScript.
 - **Database:** PostgreSQL.
+- **Authentication & Authorization:** جلسات مخزّنة في PostgreSQL (`express-session` + `connect-pg-simple`) مع RBAC (مستخدمون، أدوار، صلاحيات).
 - وضع تجريبي في الواجهة: يعرض بيانات Mock في المتصفح عندما لا يتم تحديد عنوان API.
 
-التطبيق يدير الأقسام، الدكاترة، الكورسات، المساعدين التدريسيين، الطلاب، والتسجيلات بين الطلاب والكورسات.
+التطبيق يدير الأقسام، الدكاترة، الكورسات، المساعدين التدريسيين، الطلاب، والتسجيلات بين الطلاب والكورسات، بالإضافة إلى إدارة المستخدمين والأدوار والصلاحيات من حساب الأدمن.
 
 ```text
 University Services Platform/
@@ -18,10 +19,13 @@ University Services Platform/
 |   |   |-- app.ts
 |   |   |-- index.ts
 |   |   |-- config/
-|   |   |-- controllers/
-|   |   |-- modules/
-|   |   |-- routes/
-|   |   |-- services/
+|   |   |-- constants/          # ثوابت المصادقة والصلاحيات
+|   |   |-- controllers/        # + auth, users, roles, permissions
+|   |   |-- middlewares/        # requireAuth, requirePermission, requireRole
+|   |   |-- modules/            # repositories (+ auth, users, roles, permissions)
+|   |   |-- routes/             # + auth, users, roles, permissions
+|   |   |-- scripts/            # seed-auth.ts (إنشاء الجداول وبيانات الأدمن)
+|   |   |-- services/           # + auth, users, roles, permissions
 |   |   `-- types/
 |   |-- test/
 |   |-- .env
@@ -30,7 +34,8 @@ University Services Platform/
 |-- frontend/
 |   |-- public/
 |   |-- src/
-|   |   |-- components/
+|   |   |-- components/         # + LoginPage, AdminPage
+|   |   |-- context/            # AuthContext.jsx
 |   |   |-- App.jsx
 |   |   |-- App.css
 |   |   |-- api.js
@@ -44,8 +49,12 @@ University Services Platform/
 |   `-- vite.config.js
 |-- DB/
 |   |-- DB.md
+|   |-- auth_schema.sql         # مخطط المصادقة والصلاحيات
 |   `-- database_erd.pdf
+|-- scripts/                    # تحديث AGENTS.md وتثبيت الـ Git hooks
+|-- start.mjs / start.cmd / start.sh
 |-- README.md
+|-- AGENTS.md
 |-- university_api_documentation.md
 |-- university_management_api.postman_collection.json
 `-- PROJECT_STRUCTURE.md
@@ -61,14 +70,15 @@ University Services Platform/
 
 | الملف | المسؤولية |
 |---|---|
-| `main.jsx` | نقطة دخول React وربط التطبيق بـ `#root`. |
-| `App.jsx` | التنقل الجانبي، التنقل عبر Hash، Toasts، واختيار الصفحة النشطة. |
-| `api.js` | الاتصال بالـ API، إدارة وضع Mock، وتحويل الطلبات والأخطاء. |
-| `schema.js` | تعريف الصفحات والحقول والعلاقات المستخدمة لبناء جداول ونماذج الإدارة. |
-| `validate.js` | تحقق واجهة المستخدم من بيانات النماذج قبل الإرسال. |
-| `App.css` | تنسيق التخطيط العام والجدول والقوائم الجانبية والنماذج. |
-| `Dashboard.css` | تنسيق صفحة لوحة الإحصائيات. |
-| `index.css` | تنسيقات عامة وإعدادات الصفحة الأساسية. |
+| `main.jsx` | نقطة دخول React وربط التطبيق بـ `#root` مع تغليفه بـ `AuthProvider`. |
+| `App.jsx` | التحقق من الجلسة، عرض صفحة تسجيل الدخول، التنقل الجانبي المفلتر حسب الصلاحيات (Drawer على الموبايل + Topbar)، Toasts، واختيار الصفحة النشطة. |
+| `api.js` | الاتصال بالـ API مع إرسال الكوكي (`credentials: 'include'`)، إدارة وضع Mock، تحويل الطلبات والأخطاء، ودوال `login` / `logout` / `me`. |
+| `context/AuthContext.jsx` | حالة المستخدم الحالي، `login` / `logout` / `refresh`، ودوال `can` / `canAll` لفحص الصلاحيات. |
+| `schema.js` | تعريف الصفحات والحقول والعلاقات المستخدمة لبناء جداول ونماذج الإدارة (عناوين ووسوم عربية). |
+| `validate.js` | تحقق واجهة المستخدم من بيانات النماذج قبل الإرسال برسائل عربية. |
+| `App.css` | تنسيقات قديمة من قالب Vite غير مستوردة حالياً. |
+| `Dashboard.css` | تنسيق صفحة لوحة الإحصائيات: بطاقات المؤشرات، حلقة المعدل التراكمي، توزيع الأقسام، الوصول السريع، وحالات التحميل/الخطأ (متجاوب ويدعم RTL). |
+| `index.css` | نظام التصميم الموحّد: متغيرات الألوان (Light/Dark تلقائي حسب النظام)، RTL، الخطوط، الأزرار، الحقول، الجداول المتحولة لكروت على الموبايل، النوافذ المنبثقة، شاشة الدخول، صفحة الإدارة، الـ Drawer، والـ Toast مع أنيميشن. |
 
 ## Components
 
@@ -78,7 +88,10 @@ University Services Platform/
 | `FormDialog.jsx` | نافذة إنشاء وتعديل السجلات بناءً على تعريفات `schema.js`. |
 | `EnrollmentsPage.jsx` | اختيار طالب وكورس، عرض كورسات الطالب، التسجيل والدخول في إنهاء التسجيل. |
 | `StudentDetails.jsx` | عرض بيانات الطالب التفصيلية والمواد المسجل بها. |
-| `Dashboard.jsx` | جلب الإحصائيات، عدد السجلات، متوسط GPA، وتوزيع الطلاب حسب الأقسام. |
+| `Dashboard.jsx` | جلب الإحصائيات، عدد السجلات، متوسط GPA، وتوزيع الطلاب حسب الأقسام بواجهة عربية حديثة. |
+| `LoginPage.jsx` | شاشة تسجيل دخول عربية مقسومة (تعريف بالمنصة + النموذج) مع إظهار/إخفاء كلمة المرور ورسائل الخطأ وتصميم متجاوب. |
+| `AdminPage.jsx` | صفحة إدارة المستخدمين والأدوار والصلاحيات بثلاثة تبويبات مع إنشاء وتعديل وحذف حسب الصلاحيات. |
+| `Icons.jsx` | مجموعة أيقونات SVG خفيفة (Stroke) مستخدمة في القائمة والأزرار والبطاقات. |
 
 ## التنقل
 
@@ -86,15 +99,16 @@ University Services Platform/
 
 الصفحات المتاحة:
 
-- `#dashboard`
+- `#dashboard` (تتطلب صلاحيات القراءة للموارد الأساسية)
 - `#departments`
 - `#doctors`
 - `#courses`
 - `#teaching-assistants`
 - `#students`
-- `#enrollments`
+- `#enrollments` (تتطلب `enrollments:read` + `students:read` + `courses:read`)
+- `#admin` (تتطلب `users:read` أو `roles:read` أو `permissions:read`)
 
-عند عدم وجود Hash صالح، يتم فتح صفحة الأقسام افتراضيًا.
+لا تظهر في القائمة الجانبية إلا الصفحات التي يملك المستخدم صلاحية الوصول إليها (`<resource>:read`، ودور `admin` يملك كل الصلاحيات). عند عدم وجود Hash صالح أو عدم امتلاك صلاحية الصفحة الحالية، تُفتح أول صفحة مسموح بها. أزرار الإضافة/التعديل/الحذف داخل الصفحات تظهر فقط عند امتلاك `<resource>:create|update|delete`.
 
 ## API Mode وMock Mode
 
@@ -105,8 +119,8 @@ University Services Platform/
 3. `VITE_API_URL`.
 4. إذا بقي لا توجد قيمة، يعمل المشروع في وضع Mock.
 
-في وضع API الحقيقي تستخدم الدوال طلبات `fetch` إلى مسارات `/api/...`.
-في وضع Mock تستخدم البيانات الداخلية الموجودة في `api.js` لمحاكاة CRUD والتسجيلات من غير Backend.
+في وضع API الحقيقي تستخدم الدوال طلبات `fetch` إلى مسارات `/api/...` مع `credentials: 'include'` حتى تُرسل كوكي الجلسة `usp.sid`، وأي استجابة `401` تعيد المستخدم إلى شاشة تسجيل الدخول.
+في وضع Mock تستخدم البيانات الداخلية الموجودة في `api.js` لمحاكاة CRUD والتسجيلات من غير Backend، ويمكن الدخول بحساب الأدمن التجريبي `admin@university.edu` / `Admin@12345`.
 
 عند نجاح طلبات الإنشاء والتحديث والحذف، تعيد الواجهة تحميل البيانات المرجعية والجدول لتحديث العرض.
 
@@ -431,9 +445,24 @@ backend/.env
 
 ```text
 DATABASE_URL=postgresql://USER:PASSWORD@HOST:5432/DATABASE
-PORT=3000
+PORT=5000
 HOST=0.0.0.0
+SESSION_SECRET=ضع-قيمة-عشوائية-طويلة-هنا
+CORS_ORIGIN=http://localhost:5173
+ADMIN_EMAIL=admin@university.edu
+ADMIN_PASSWORD=Admin@12345
+ADMIN_FULL_NAME=System Administrator
 ```
+
+ثم أنشئ جداول المصادقة والصلاحيات وبيانات الأدمن الافتراضي:
+
+```powershell
+cd "E:\MyWork\University Services Platform\backend"
+npm run seed:auth
+```
+
+السكربت آمن لإعادة التشغيل (idempotent): ينشئ الجداول إن لم تكن موجودة، يضيف الصلاحيات الافتراضية (35 صلاحية)، ينشئ دور `admin` ويربطه بكل الصلاحيات، وينشئ حساب الأدمن إن لم يكن موجودًا.
+الحساب الافتراضي: `admin@university.edu` / `Admin@12345` (يُنصح بتغيير كلمة المرور بعد أول دخول).
 
 لا تحفظ كلمات مرور حقيقية داخل Git أو ملفات توثيق عامة.
 
@@ -445,14 +474,14 @@ npm install
 npm run dev
 ```
 
-التشغيل الافتراضي: `http://localhost:3000/api`
+التشغيل الافتراضي: `http://localhost:5000/api` (أو التشغيل الكامل للواجهة والـ Backend معًا عبر `start.cmd` في جذر المشروع).
 
 ## تشغيل Frontend في وضع API
 
 أنشئ قيمة داخل `frontend/.env`:
 
 ```text
-VITE_API_BASE_URL=http://localhost:3000
+VITE_API_BASE_URL=http://localhost:5000
 ```
 
 ثم:
@@ -528,5 +557,9 @@ npm test
 - القيم الفريدة مثل department code وdoctor email وstudent code وcourse code تتحقق عبر قاعدة البيانات والـ unique constraints.
 - حذف الأقسام والكورسات والطلاب له آثار مترابطة عبر `ON DELETE` في PostgreSQL.
 - إنشاء وتحديث الطلاب والكورسات يتحقق من وجود العلاقات المرجعية قبل التنفيذ.
-- Frontend لا يحتاج إلى Authentication حاليًا؛ لا توجد حاليًا طبقة تسجيل دخول أو Authorization في الـ Routes.
-- ملف CORS في `app.ts` يسمح حاليًا بكل Origins عبر `Access-Control-Allow-Origin: *`.
+- كل مسارات `/api` (ما عدا `POST /api/auth/login` و`POST /api/auth/logout`) تتطلب جلسة نشطة عبر `requireAuth`؛ الجلسة مخزّنة في جدول `"session"` في PostgreSQL وكوكي `usp.sid` (`HttpOnly`، `SameSite=Lax`، و`Secure` في الإنتاج).
+- الصلاحيات تُفحص عبر `requirePermission(...)` على كل مسار بصيغة `resource:action`؛ دور `admin` النظامي يملك كل الصلاحيات تلقائياً بما فيها أي صلاحية جديدة. `requireRole(...)` متاح أيضاً لفحص أسماء الأدوار.
+- بيانات المستخدم (الأدوار والصلاحيات) تُحمَّل من قاعدة البيانات مع كل طلب، لذا تعديل الأدوار أو تعطيل الحساب يسري فوراً على الجلسات المفتوحة.
+- ملف CORS في `app.ts` يسمح فقط بالأصل المحدد في `CORS_ORIGIN` مع `Access-Control-Allow-Credentials: true` و`Vary: Origin`.
+- الواجهة تعرض `LoginPage` عند عدم وجود جلسة، وتخفي الصفحات والأزرار غير المصرّح بها، وصفحة `#admin` لإدارة المستخدمين والأدوار والصلاحيات.
+- لا يمكن للمستخدم تعطيل/حذف نفسه، ولا يمكن إزالة أو تعطيل أو حذف آخر أدمن نشط، ولا يمكن حذف أو إعادة تسمية دور `admin` النظامي.

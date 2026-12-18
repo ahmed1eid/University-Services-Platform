@@ -1,6 +1,7 @@
 import { useEffect, useRef, useState } from 'react'
-import { LABEL } from '../schema.js'
+import { LABEL, ITEM_NAMES } from '../schema.js'
 import { validate, isRequired } from '../validate.js'
+import Icon from './Icons.jsx'
 
 // Fields accepted by the Backend when editing these resources.
 const EDITABLE_FIELDS = {
@@ -22,7 +23,7 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
   )
   const [errors, setErrors] = useState([])
   const [submitting, setSubmitting] = useState(false)
-  const single = cfg.title.toLowerCase().replace(/s$/, '')
+  const itemName = ITEM_NAMES[name] || 'سجل'
 
   useEffect(() => {
     const d = dlg.current
@@ -66,21 +67,39 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
   return (
     <dialog
       ref={dlg}
+      className="modal-dialog"
       onClose={onClose}
       onClick={(event) => {
         if (event.target === event.currentTarget) onClose()
       }}
     >
       <form
+        className="modal-form"
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
       >
-        <h3>{row ? `Edit ${single}` : `Add ${single}`}</h3>
+        <div className="modal-head">
+          <div className="modal-title">
+            <span className="modal-icon" aria-hidden="true">
+              <Icon name={isEdit ? 'edit' : 'plus'} size={19} />
+            </span>
+            <h3>{isEdit ? `تعديل ${itemName}` : `إضافة ${itemName}`}</h3>
+          </div>
+          <button
+            type="button"
+            className="icon-btn"
+            onClick={onClose}
+            disabled={submitting}
+            aria-label="إغلاق"
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
 
         {fields.map((f) => (
-          <label className="f" key={f.key}>
+          <label className="field" key={f.key}>
             {f.label}
 
             {f.ref ? (
@@ -94,7 +113,7 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
                   }))
                 }
               >
-                <option value="">None</option>
+                <option value="">اختر...</option>
 
                 {(refData[f.ref] || []).map((o) => (
                   <option key={o.id} value={o.id}>
@@ -106,6 +125,7 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
               <input
                 type={f.type || 'text'}
                 step={f.step}
+                dir={f.type === 'email' || f.type === 'number' ? 'ltr' : undefined}
                 required={isRequired(name, f.key, isEdit)}
                 value={values[f.key] ?? ''}
                 onChange={(e) =>
@@ -119,18 +139,28 @@ export default function FormDialog({ name, cfg, row, refData, onClose, onSave })
           </label>
         ))}
 
-        <ul className="errs" aria-live="polite">
+        <ul className="form-errors" aria-live="polite">
           {errors.map((e) => (
             <li key={e}>{e}</li>
           ))}
         </ul>
 
-        <div className="row">
-          <button type="button" onClick={onClose} disabled={submitting}>
-            Cancel
+        <div className="modal-actions">
+          <button type="button" className="btn btn-ghost" onClick={onClose} disabled={submitting}>
+            إلغاء
           </button>
-          <button type="submit" className="primary" disabled={submitting}>
-            Save changes
+          <button type="submit" className="btn btn-primary" disabled={submitting}>
+            {submitting ? (
+              <>
+                <span className="spinner" aria-hidden="true" />
+                جاري الحفظ...
+              </>
+            ) : (
+              <>
+                <Icon name="check" size={16} />
+                {isEdit ? 'حفظ التعديلات' : 'إضافة'}
+              </>
+            )}
           </button>
         </div>
       </form>
