@@ -971,11 +971,10 @@ should not be assumed to be permitted.
 
 ------------------------------------------------------------------------
 
-```{=html}
-<p align="center">
-```
-`<b>`{=html}University Services Platform`</b>`{=html}`<br>`{=html}
-Software Engineering Project
-```{=html}
-</p>
-```
+---
+
+### University Services Platform
+
+**Software Engineering Project**
+
+---

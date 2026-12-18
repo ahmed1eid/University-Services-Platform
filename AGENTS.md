@@ -2,7 +2,7 @@
 
 > **اقرأ هذا الملف أولاً قبل أي شغل.** هذا الملف يتم توليده تلقائياً بواسطة `scripts/update-progress.mjs` — لا تعدله يدوياً.
 >
-> آخر تحديث: 2026-12-18 20:06 | الفرع: `main` | آخر Commit: `9f5df45 2026-12-18 create readmed file`
+> آخر تحديث: 2026-12-18 20:11 | الفرع: `main` | آخر Commit: `4e9ae4f 2026-12-18 add photo in site`
 
 ---
 
@@ -53,6 +53,7 @@ npm start
 
 **آخر Commits:**
 
+- `4e9ae4f` (2026-12-18) add photo in site
 - `9f5df45` (2026-12-18) create readmed file
 - `61cdbe3` (2026-12-18) design user authentication and user permissions
 - `33f82f8` (2026-12-18) test code
@@ -60,13 +61,11 @@ npm start
 - `d81c5e2` (2026-12-01) Update CI file.
 - `549fa6e` (2026-12-01) Finish testing and fix all errors in the frontend.
 - `07ce1c9` (2026-12-01) Resolve merge conflicts with main
-- `e2c5b5b` (2026-12-01) Resolve merge conflicts with main
 
 **تغييرات غير ملتزمة حالياً:**
 
 - `AGENTS.md` (معدّل)
 - `README.md` (معدّل)
-- `docs/` (ملف/مجلد جديد غير متتبَّع)
 
 ---
 
