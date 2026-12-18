@@ -835,9 +835,18 @@ Dashboard](docs/screenshots/dashboard.png)
 
 ![Courses Management](docs/screenshots/courses.png)
 
-### Roles and Permissions
+### Users
 
-![Roles and Permissions](docs/screenshots/users-and-roles.png)
+![Users](docs/screenshots/users.png)
+
+### Roles
+
+![Roles](docs/screenshots/roles.png)
+
+### Permissions
+
+![Permissions](docs/screenshots/permissions.png)
+
 
 > The image paths above are placeholders. Add your real screenshots
 > using the same filenames, or update the paths to match your image
