@@ -2,7 +2,7 @@
 
 > **اقرأ هذا الملف أولاً قبل أي شغل.** هذا الملف يتم توليده تلقائياً بواسطة `scripts/update-progress.mjs` — لا تعدله يدوياً.
 >
-> آخر تحديث: 2026-12-18 19:23 | الفرع: `main` | آخر Commit: `33f82f8 2026-12-18 test code`
+> آخر تحديث: 2026-12-18 19:39 | الفرع: `main` | آخر Commit: `61cdbe3 2026-12-18 design user authentication and user permissions`
 
 ---
 
@@ -53,6 +53,7 @@ npm start
 
 **آخر Commits:**
 
+- `61cdbe3` (2026-12-18) design user authentication and user permissions
 - `33f82f8` (2026-12-18) test code
 - `e5f4e28` (2026-12-01) Update dashboard UI.
 - `d81c5e2` (2026-12-01) Update CI file.
@@ -60,76 +61,11 @@ npm start
 - `07ce1c9` (2026-12-01) Resolve merge conflicts with main
 - `e2c5b5b` (2026-12-01) Resolve merge conflicts with main
 - `f66700e` (2026-12-01) Update CI file
-- `24b367b` (2026-11-30) Fix front-end errors and integrate with APIs
 
 **تغييرات غير ملتزمة حالياً:**
 
 - `AGENTS.md` (معدّل)
-- `DB/DB.md` (معدّل)
-- `DB/auth_schema.sql` (مضاف (staged))
-- `PROJECT_STRUCTURE.md` (معدّل)
-- `backend/package-lock.json` (معدّل)
-- `backend/package.json` (معدّل)
-- `backend/src/app.ts` (معدّل)
-- `backend/src/constants/auth.ts` (مضاف (staged))
-- `backend/src/constants/permissions.ts` (مضاف (staged))
-- `backend/src/controllers/auth.controller.ts` (مضاف (staged))
-- `backend/src/controllers/permissions.controller.ts` (مضاف (staged))
-- `backend/src/controllers/roles.controller.ts` (مضاف (staged))
-- `backend/src/controllers/users.controller.ts` (مضاف (staged))
-- `backend/src/middlewares/requireAuth.ts` (معدّل)
-- `backend/src/middlewares/requirePermission.ts` (مضاف (staged))
-- `backend/src/middlewares/requireRole.ts` (معدّل)
-- `backend/src/modules/auth.repository.ts` (مضاف (staged))
-- `backend/src/modules/permissions.repository.ts` (مضاف (staged))
-- `backend/src/modules/roles.repository.ts` (مضاف (staged))
-- `backend/src/modules/shared/errors.ts` (معدّل)
-- `backend/src/modules/users.repository.ts` (مضاف (staged))
-- `backend/src/routes/auth.routes.ts` (مضاف (staged))
-- `backend/src/routes/courses.routes.ts` (معدّل)
-- `backend/src/routes/departments.routes.ts` (معدّل)
-- `backend/src/routes/doctors.routes.ts` (معدّل)
-- `backend/src/routes/enrollments.routes.ts` (معدّل)
-- `backend/src/routes/permissions.routes.ts` (مضاف (staged))
-- `backend/src/routes/roles.routes.ts` (مضاف (staged))
-- `backend/src/routes/students.routes.ts` (معدّل)
-- `backend/src/routes/teaching-assistants.routes.ts` (معدّل)
-- `backend/src/routes/users.routes.ts` (مضاف (staged))
-- `backend/src/scripts/seed-auth.ts` (مضاف (staged))
-- `backend/src/services/auth.service.ts` (مضاف (staged))
-- `backend/src/services/permissions.service.ts` (مضاف (staged))
-- `backend/src/services/roles.service.ts` (مضاف (staged))
-- `backend/src/services/users.service.ts` (مضاف (staged))
-- `backend/src/types/auth.types.ts` (مضاف (staged))
-- `backend/src/types/express-session.d.ts` (معدّل)
-- `backend/src/types/permissions.types.ts` (مضاف (staged))
-- `backend/src/types/roles.types.ts` (مضاف (staged))
-- `backend/src/types/users.types.ts` (مضاف (staged))
-- `backend/test/controllers/auth.controller.test.ts` (مضاف (staged))
-- `backend/test/middlewares/auth.middleware.test.ts` (مضاف (staged))
-- `backend/test/modules/auth.service.test.ts` (مضاف (staged))
-- `backend/test/modules/permissions.service.test.ts` (مضاف (staged))
-- `backend/test/modules/roles.service.test.ts` (مضاف (staged))
-- `backend/test/modules/users.service.test.ts` (مضاف (staged))
-- `frontend/index.html` (معدّل)
-- `frontend/src/App.jsx` (معدّل)
-- `frontend/src/Dashboard.css` (معدّل)
-- `frontend/src/api.js` (معدّل)
-- `frontend/src/components/AdminPage.jsx` (مضاف (staged))
-- `frontend/src/components/Dashboard.jsx` (معدّل)
-- `frontend/src/components/EnrollmentsPage.jsx` (معدّل)
-- `frontend/src/components/FormDialog.jsx` (معدّل)
-- `frontend/src/components/Icons.jsx` (مضاف (staged))
-- `frontend/src/components/LoginPage.jsx` (مضاف (staged))
-- `frontend/src/components/ResourcePage.jsx` (معدّل)
-- `frontend/src/components/StudentDetails.jsx` (معدّل)
-- `frontend/src/context/AuthContext.jsx` (مضاف (staged))
-- `frontend/src/index.css` (معدّل)
-- `frontend/src/main.jsx` (معدّل)
-- `frontend/src/schema.js` (معدّل)
-- `frontend/src/validate.js` (معدّل)
-- `university_api_documentation.md` (معدّل)
-- `university_management_api.postman_collection.json` (معدّل)
+- `README.md` (معدّل)
 
 ---
 
