@@ -46,3 +46,18 @@ export const SCHEMA = {
       { key: 'course_id', label: 'المقرر', ref: 'courses' },
     ],
   },
+  students: {
+    title: 'الطلاب',
+    sub: 'بيانات الطلاب والمستويات والمعدل التراكمي.',
+    filter: 'departmentId',
+    fields: [
+      { key: 'full_name', label: 'الاسم بالكامل' },
+      { key: 'student_code', label: 'كود الطالب' },
+      { key: 'email', label: 'البريد الإلكتروني', type: 'email' },
+      { key: 'level', label: 'المستوى', type: 'number', step: 1 },
+      { key: 'gpa', label: 'المعدل التراكمي', type: 'number', step: 0.01 },
+      { key: 'total_gpa', label: 'المعدل الكلي', type: 'number', step: 0.01 },
+      { key: 'department_id', label: 'القسم', ref: 'departments' },
+    ],
+  },
+}
