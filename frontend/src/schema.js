@@ -25,3 +25,24 @@ export const SCHEMA = {
       { key: 'department_id', label: 'القسم', ref: 'departments' },
     ],
   },
+  courses: {
+    title: 'المقررات الدراسية',
+    sub: 'المقررات ومستوياتها والدكتور المسؤول عن كل مقرر.',
+    filter: 'departmentId',
+    fields: [
+      { key: 'name', label: 'اسم المقرر' },
+      { key: 'code', label: 'الكود' },
+      { key: 'level', label: 'المستوى', type: 'number', step: 1 },
+      { key: 'department_id', label: 'القسم', ref: 'departments' },
+      { key: 'doctor_id', label: 'الدكتور', ref: 'doctors' },
+    ],
+  },
+  'teaching-assistants': {
+    title: 'المساعدون التدريسيون',
+    sub: 'المساعدون والمقررات التي يدعمونها.',
+    fields: [
+      { key: 'full_name', label: 'الاسم بالكامل' },
+      { key: 'email', label: 'البريد الإلكتروني', type: 'email' },
+      { key: 'course_id', label: 'المقرر', ref: 'courses' },
+    ],
+  },
