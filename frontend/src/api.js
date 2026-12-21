@@ -164,4 +164,29 @@ const clash = (r, data, id) =>
   (UNIQUE[r] || []).some((k) => db[r].some((x) => x.id !== id && data[k] != null && x[k] === data[k]))
 const conflict = () =>
   new ApiError(409, 'This value already exists. Code, email, and student code values must be unique.')
+// ---------- Authentication ----------
+export async function login(email, password) {
+  if (!isMock()) return http('POST', '/api/auth/login', { email, password })
 
+  if (
+    String(email || '').trim().toLowerCase() === mockAdminUser.email &&
+    password === 'Admin@12345'
+  ) {
+    mockSession = { ...mockAdminUser, permissions: mockPermissions.map((p) => p.code) }
+    return wait(mockSession)
+  }
+
+  throw new ApiError(401, 'Invalid email or password.')
+}
+
+export async function logout() {
+  if (!isMock()) return http('POST', '/api/auth/logout')
+  mockSession = null
+  return wait(null)
+}
+
+export async function me() {
+  if (!isMock()) return http('GET', '/api/auth/me')
+  if (!mockSession) throw new ApiError(401, 'Authentication required. Please sign in.')
+  return wait(mockSession)
+}
