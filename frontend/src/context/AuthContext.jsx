@@ -22,3 +22,32 @@ export function AuthProvider({ children }) {
       return null
     }
   }, [])
+  useEffect(() => {
+    let active = true
+    const unsubscribe = api.setUnauthorizedHandler(() => {
+      if (active) setUser(null)
+    })
+
+    api
+      .me()
+      .then((current) => {
+        if (active) {
+          setUser(current)
+          setBootError('')
+        }
+      })
+      .catch((error) => {
+        if (!active) return
+        if (error?.status !== 401) {
+          setBootError(error?.message || 'تعذر الاتصال بالسيرفر.')
+        }
+      })
+      .finally(() => {
+        if (active) setLoading(false)
+      })
+
+    return () => {
+      active = false
+      unsubscribe()
+    }
+  }, [])
