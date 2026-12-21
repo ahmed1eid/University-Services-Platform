@@ -16,3 +16,17 @@ const REQUIRED_UPDATE = {
   'teaching-assistants': ['full_name', 'email'],
   students: ['full_name', 'level'],
 }
+const EMAIL = /^[^\s@]+@[^\s@]+\.[^\s@]+$/
+
+function isEmpty(value) {
+  return value === undefined || value === null || String(value).trim() === ''
+}
+
+function labelFor(resource, key) {
+  return SCHEMA[resource]?.fields.find((field) => field.key === key)?.label || key
+}
+
+export function isRequired(resource, key, isEdit = false) {
+  const rules = isEdit ? REQUIRED_UPDATE : REQUIRED_CREATE
+  return (rules[resource] || []).includes(key)
+}
