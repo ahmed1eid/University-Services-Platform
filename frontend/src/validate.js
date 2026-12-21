@@ -30,3 +30,20 @@ export function isRequired(resource, key, isEdit = false) {
   const rules = isEdit ? REQUIRED_UPDATE : REQUIRED_CREATE
   return (rules[resource] || []).includes(key)
 }
+export function validate(resource, data = {}, isEdit = false) {
+  const errors = []
+  const payload = data && typeof data === 'object' ? data : {}
+
+  const requiredFields = isEdit
+    ? REQUIRED_UPDATE[resource] || []
+    : REQUIRED_CREATE[resource] || []
+
+  for (const key of requiredFields) {
+    if (isEmpty(payload[key])) {
+      errors.push(`${labelFor(resource, key)} مطلوب.`)
+    }
+  }
+
+  if (!isEmpty(payload.email) && !EMAIL.test(String(payload.email).trim())) {
+    errors.push('البريد الإلكتروني غير صالح.')
+  }
