@@ -47,3 +47,27 @@ export function validate(resource, data = {}, isEdit = false) {
   if (!isEmpty(payload.email) && !EMAIL.test(String(payload.email).trim())) {
     errors.push('البريد الإلكتروني غير صالح.')
   }
+  for (const key of ['gpa', 'total_gpa']) {
+    if (!isEmpty(payload[key])) {
+      const value = Number(payload[key])
+
+      if (!Number.isFinite(value) || value < 0 || value > 4) {
+        errors.push(`${labelFor(resource, key)} لازم يكون بين 0.00 و 4.00.`)
+      }
+    }
+  }
+
+  if (!isEmpty(payload.level)) {
+    const rawLevel = payload.level
+    const isNumericInput =
+      typeof rawLevel === 'number' ||
+      (typeof rawLevel === 'string' && rawLevel.trim() !== '')
+    const level = Number(rawLevel)
+
+    if (!isNumericInput || !Number.isInteger(level) || level < 1 || level > 4) {
+      errors.push(`${labelFor(resource, 'level')} لازم يكون رقم صحيح من 1 إلى 4.`)
+    }
+  }
+
+  return errors
+}
