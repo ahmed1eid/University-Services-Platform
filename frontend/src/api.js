@@ -79,3 +79,89 @@ function queryString(params = {}) {
   if (!entries.length) return ''
   return '?' + new URLSearchParams(entries.map(([key, value]) => [key, String(value)]))
 }
+
+// ---------- Mock data ----------
+const MOCK_ACTIONS = {
+  enrollments: ['read', 'create', 'delete'],
+}
+const MOCK_RESOURCES = [
+  'departments',
+  'doctors',
+  'courses',
+  'teaching-assistants',
+  'students',
+  'enrollments',
+  'users',
+  'roles',
+  'permissions',
+]
+const mockPermissions = MOCK_RESOURCES.flatMap((resource) =>
+  (MOCK_ACTIONS[resource] || ['read', 'create', 'update', 'delete']).map((action) => ({
+    id: 0,
+    code: `${resource}:${action}`,
+    description: `${action} ${resource}`,
+    created_at: '2026-01-01',
+  }))
+).map((permission, index) => ({ ...permission, id: index + 1 }))
+const mockAdminRole = {
+  id: 1,
+  name: 'admin',
+  description: 'System administrator',
+  is_system: true,
+  created_at: '2026-01-01',
+  permissions: mockPermissions,
+}
+const mockAdminUser = {
+  id: 1,
+  full_name: 'System Administrator',
+  email: 'admin@university.edu',
+  is_active: true,
+  created_at: '2026-01-01',
+  roles: [{ id: 1, name: 'admin' }],
+}
+let mockSession = null
+
+const db = {
+  users: [mockAdminUser],
+  roles: [mockAdminRole],
+  permissions: mockPermissions,
+  departments: [
+    { id: 1, name: 'Computer Science', code: 'CS' },
+    { id: 2, name: 'Information Systems', code: 'IS' },
+  ],
+  doctors: [
+    { id: 1, full_name: 'Dr. Ahmed Hassan', email: 'ahmed.hassan@uni.edu', department_id: 1 },
+    { id: 2, full_name: 'Dr. Mona Ali', email: 'mona.ali@uni.edu', department_id: 2 },
+  ],
+  courses: [
+    { id: 1, name: 'Data Structures', code: 'CS201', level: 2, department_id: 1, doctor_id: 1 },
+    { id: 2, name: 'Databases', code: 'IS301', level: 3, department_id: 2, doctor_id: 2 },
+  ],
+  'teaching-assistants': [
+    { id: 1, full_name: 'Omar Khaled', email: 'omar.k@uni.edu', course_id: 1 },
+  ],
+  students: [
+    { id: 1, full_name: 'Sara Mahmoud', student_code: '2023001', email: 'sara@uni.edu', level: 2, gpa: 3.45, total_gpa: 3.3, department_id: 1 },
+    { id: 2, full_name: 'Youssef Adel', student_code: '2023002', email: 'youssef@uni.edu', level: 3, gpa: 3.1, total_gpa: 3.0, department_id: 2 },
+  ],
+}
+
+let enrollments = [{ student_id: 1, course_id: 1, enrolled_at: '2026-09-20' }]
+let nextId = 100
+
+const UNIQUE = {
+  users: ['email'],
+  departments: ['code'],
+  doctors: ['email'],
+  courses: ['code'],
+  'teaching-assistants': ['email'],
+  students: ['email', 'student_code'],
+}
+
+const snake = (s) => s.replace(/[A-Z]/g, (c) => '_' + c.toLowerCase())
+const wait = (v) => new Promise((r) => setTimeout(() => r(structuredClone(v)), 120))
+const clash = (r, data, id) =>
+  (UNIQUE[r] || []).some((k) => db[r].some((x) => x.id !== id && data[k] != null && x[k] === data[k]))
+const conflict = () =>
+  new ApiError(409, 'This value already exists. Code, email, and student code values must be unique.')
+
