@@ -190,3 +190,76 @@ export async function me() {
   if (!mockSession) throw new ApiError(401, 'Authentication required. Please sign in.')
   return wait(mockSession)
 }
+
+// ---------- Public functions ----------
+export async function list(resource, params = {}) {
+  if (!isMock()) return http('GET', `/api/${resource}${queryString(params)}`)
+  let rows = db[resource] || []
+  for (const [k, v] of Object.entries(params)) {
+    if (v === '' || v == null) continue
+    if (k === 'search') {
+      rows = rows.filter((x) => JSON.stringify(x).toLowerCase().includes(String(v).toLowerCase()))
+    } else {
+      rows = rows.filter((x) => String(x[snake(k)]) === String(v))
+    }
+  }
+  return wait(rows)
+}
+
+export async function get(resource, id) {
+  if (!isMock()) return http('GET', `/api/${resource}/${id}`)
+  const row = (db[resource] || []).find((x) => String(x.id) === String(id))
+  if (!row) throw new ApiError(404, `${resource} (${id}) not found`)
+  return wait(row)
+}
+
+export async function create(resource, data) {
+  if (!isMock()) return http('POST', `/api/${resource}`, data)
+  if (clash(resource, data)) throw conflict()
+  const row = { ...data, id: nextId++ }
+  db[resource].push(row)
+  return wait(row)
+}
+
+export async function update(resource, id, data) {
+  if (!isMock()) return http('PATCH', `/api/${resource}/${id}`, data)
+  const row = (db[resource] || []).find((x) => String(x.id) === String(id))
+  if (!row) throw new ApiError(404, `${resource} (${id}) not found`)
+  if (clash(resource, data, row.id)) throw conflict()
+  Object.assign(row, data)
+  return wait(row)
+}
+
+export async function remove(resource, id) {
+  if (!isMock()) return http('DELETE', `/api/${resource}/${id}`)
+  db[resource] = (db[resource] || []).filter((x) => String(x.id) !== String(id))
+
+  if (resource === 'departments') {
+    const cids = db.courses.filter((c) => String(c.department_id) === String(id)).map((c) => c.id)
+    db.courses = db.courses.filter((c) => String(c.department_id) !== String(id))
+    enrollments = enrollments.filter((e) => !cids.includes(e.course_id))
+    db.doctors.forEach((d) => {
+      if (String(d.department_id) === String(id)) d.department_id = null
+    })
+    db.students.forEach((s) => {
+      if (String(s.department_id) === String(id)) s.department_id = null
+    })
+  }
+  if (resource === 'doctors') {
+    db.courses.forEach((c) => {
+      if (String(c.doctor_id) === String(id)) c.doctor_id = null
+    })
+  }
+  if (resource === 'courses') {
+    enrollments = enrollments.filter((e) => String(e.course_id) !== String(id))
+    db['teaching-assistants'].forEach((t) => {
+      if (String(t.course_id) === String(id)) t.course_id = null
+    })
+  }
+  if (resource === 'students') {
+    enrollments = enrollments.filter((e) => String(e.student_id) !== String(id))
+  }
+
+  return wait(null)
+}
+
