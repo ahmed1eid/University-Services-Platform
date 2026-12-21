@@ -61,3 +61,10 @@ export const SCHEMA = {
     ],
   },
 }
+export const ITEM_NAMES = {
+  departments: 'قسم',
+  doctors: 'عضو هيئة تدريس',
+  courses: 'مقرر',
+  'teaching-assistants': 'مساعد تدريسي',
+  students: 'طالب',
+}
