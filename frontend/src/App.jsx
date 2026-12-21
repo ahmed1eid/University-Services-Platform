@@ -69,3 +69,34 @@ export default function App() {
     }
   }, [])
 
+  useEffect(() => {
+    if (!drawerOpen) return undefined
+
+    const previousOverflow = document.body.style.overflow
+    document.body.style.overflow = 'hidden'
+
+    const onKeyDown = (event) => {
+      if (event.key === 'Escape') setDrawerOpen(false)
+    }
+    window.addEventListener('keydown', onKeyDown)
+
+    return () => {
+      document.body.style.overflow = previousOverflow
+      window.removeEventListener('keydown', onKeyDown)
+    }
+  }, [drawerOpen])
+
+  const visibleRoutes = useMemo(
+    () => (user ? ROUTES.filter((route) => canAccessRoute(route, can, canAll)) : []),
+    [user, can, canAll],
+  )
+
+  const effectivePage = visibleRoutes.includes(page) ? page : visibleRoutes[0] || null
+
+  useEffect(() => {
+    if (!user || !effectivePage) return
+    if (window.location.hash.slice(1) !== effectivePage) {
+      window.history.replaceState(null, '', `#${effectivePage}`)
+    }
+  }, [user, effectivePage])
+
