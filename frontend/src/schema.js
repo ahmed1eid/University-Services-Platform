@@ -68,3 +68,12 @@ export const ITEM_NAMES = {
   'teaching-assistants': 'مساعد تدريسي',
   students: 'طالب',
 }
+export const ADMIN_ROUTE = 'admin'
+export const ROUTES = ['dashboard', ...Object.keys(SCHEMA), 'enrollments', ADMIN_ROUTE]
+
+export const NAMES = {
+  dashboard: 'لوحة التحكم',
+  ...Object.fromEntries(Object.entries(SCHEMA).map(([k, v]) => [k, v.title])),
+  enrollments: 'التسجيلات',
+  [ADMIN_ROUTE]: 'الإدارة والصلاحيات',
+}
