@@ -51,3 +51,18 @@ export function AuthProvider({ children }) {
       unsubscribe()
     }
   }, [])
+  const login = useCallback(async (email, password) => {
+    const current = await api.login(email, password)
+    setUser(current)
+    setBootError('')
+    return current
+  }, [])
+
+  const logout = useCallback(async () => {
+    try {
+      await api.logout()
+    } catch {
+      // The local session is cleared even if the server session already expired.
+    }
+    setUser(null)
+  }, [])
