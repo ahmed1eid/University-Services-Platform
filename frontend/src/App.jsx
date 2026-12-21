@@ -45,3 +45,27 @@ const initials = (name) => {
     .join('')
     .toUpperCase()
 }
+
+export default function App() {
+  const { user, loading, logout, can, canAll } = useAuth()
+  const [page, setPage] = useState(currentPage)
+  const [drawerOpen, setDrawerOpen] = useState(false)
+  const connKey = useState(0)[0]
+  const [toast, setToast] = useState(null)
+  const timer = useRef(null)
+
+  useEffect(() => {
+    const onHash = () => {
+      setPage(currentPage())
+      setDrawerOpen(false)
+    }
+    window.addEventListener('hashchange', onHash)
+    return () => window.removeEventListener('hashchange', onHash)
+  }, [])
+
+  useEffect(() => {
+    return () => {
+      if (timer.current) clearTimeout(timer.current)
+    }
+  }, [])
+
