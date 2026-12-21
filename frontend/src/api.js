@@ -263,3 +263,48 @@ export async function remove(resource, id) {
   return wait(null)
 }
 
+export async function studentCourses(studentId) {
+  if (!isMock()) return http('GET', `/api/students/${studentId}/courses`)
+  const rows = enrollments
+    .filter((e) => String(e.student_id) === String(studentId))
+    .map((e) => {
+      const course = db.courses.find((c) => String(c.id) === String(e.course_id))
+      return course ? { ...course, enrolled_at: e.enrolled_at } : null
+    })
+    .filter(Boolean)
+  return wait(rows)
+}
+
+export async function courseStudents(courseId) {
+  if (!isMock()) return http('GET', `/api/courses/${courseId}/students`)
+  const rows = enrollments
+    .filter((e) => String(e.course_id) === String(courseId))
+    .map((e) => {
+      const student = db.students.find((s) => String(s.id) === String(e.student_id))
+      return student ? { ...student, enrolled_at: e.enrolled_at } : null
+    })
+    .filter(Boolean)
+  return wait(rows)
+}
+
+export async function enroll(studentId, courseId) {
+  if (!isMock()) return http('POST', '/api/enrollments', { student_id: studentId, course_id: courseId })
+  if (enrollments.some((e) => String(e.student_id) === String(studentId) && String(e.course_id) === String(courseId))) {
+    throw conflict()
+  }
+  enrollments.push({
+    student_id: studentId,
+    course_id: courseId,
+    enrolled_at: new Date().toISOString().slice(0, 10),
+  })
+  return wait(null)
+}
+
+export async function unenroll(studentId, courseId) {
+  if (!isMock()) return http('DELETE', `/api/enrollments/${studentId}/${courseId}`)
+  enrollments = enrollments.filter(
+    (e) => !(String(e.student_id) === String(studentId) && String(e.course_id) === String(courseId))
+  )
+  return wait(null)
+}
+
