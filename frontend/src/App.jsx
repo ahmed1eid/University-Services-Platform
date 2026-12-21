@@ -128,3 +128,78 @@ export default function App() {
   return (
     <div className="app">
 
+      <aside className={`side${drawerOpen ? ' open' : ''}`} aria-label="القائمة الجانبية">
+        <div className="side-brand">
+          <span className="brand-mark">
+            <Icon name="shield" size={22} />
+          </span>
+          <div className="brand-text">
+            <strong>Campus Desk</strong>
+            <span>منصة الخدمات الجامعية</span>
+          </div>
+          <button
+            type="button"
+            className="icon-btn side-close"
+            onClick={() => setDrawerOpen(false)}
+            aria-label="إغلاق القائمة"
+          >
+            <Icon name="close" size={18} />
+          </button>
+        </div>
+
+        <nav aria-label="أقسام المنصة" id="nav">
+          <span className="nav-label">القائمة الرئيسية</span>
+          {visibleRoutes.map((route) => (
+            <a
+              key={route}
+              href={`#${route}`}
+              aria-current={route === effectivePage ? 'page' : undefined}
+              onClick={() => setDrawerOpen(false)}
+            >
+              <span className="nav-ico" aria-hidden="true">
+                <Icon name={route} size={18} />
+              </span>
+              <span>{NAMES[route]}</span>
+            </a>
+          ))}
+        </nav>
+
+        <div className="side-user">
+          <div className="side-user-info">
+            <span className="avatar" aria-hidden="true">
+              {initials(user.full_name)}
+            </span>
+            <div className="side-user-text">
+              <strong title={user.full_name}>{user.full_name}</strong>
+              <span className="email" dir="ltr" title={user.email}>
+                {user.email}
+              </span>
+            </div>
+          </div>
+
+          <div className="roles">
+            {user.roles?.length ? (
+              user.roles.map((role) => (
+                <span className="chip" key={role.id ?? role.name}>
+                  {role.name}
+                </span>
+              ))
+            ) : (
+              <span className="chip">بدون دور</span>
+            )}
+          </div>
+
+          <button type="button" className="logout-btn" onClick={() => logout()}>
+            <Icon name="logout" size={16} />
+            تسجيل الخروج
+          </button>
+        </div>
+      </aside>
+
+      {drawerOpen && (
+        <div
+          className="side-backdrop"
+          aria-hidden="true"
+          onClick={() => setDrawerOpen(false)}
+        />
+      )}
