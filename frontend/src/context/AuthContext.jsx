@@ -66,3 +66,23 @@ export function AuthProvider({ children }) {
     }
     setUser(null)
   }, [])
+  const can = useCallback(
+    (permission) => {
+      if (!user) return false
+      if (user.roles?.some((role) => role.name === 'admin')) return true
+      const required = Array.isArray(permission) ? permission : [permission]
+      const granted = user.permissions || []
+      return required.some((code) => granted.includes(code))
+    },
+    [user],
+  )
+
+  const canAll = useCallback(
+    (permissions) => {
+      if (!user) return false
+      if (user.roles?.some((role) => role.name === 'admin')) return true
+      const granted = user.permissions || []
+      return permissions.every((code) => granted.includes(code))
+    },
+    [user],
+  )
