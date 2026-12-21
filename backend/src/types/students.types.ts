@@ -14,6 +14,8 @@ export interface Student extends Omit<StudentRow, 'gpa' | 'total_gpa'> {
   total_gpa: number | string | null;
 }
 
+
+
 export interface StudentDepartment {
   id: number;
   name: string;
