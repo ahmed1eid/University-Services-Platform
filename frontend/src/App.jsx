@@ -203,3 +203,56 @@ export default function App() {
           onClick={() => setDrawerOpen(false)}
         />
       )}
+
+      <div className="main-wrap">
+        <header className="topbar">
+          <button
+            type="button"
+            className="menu-btn"
+            onClick={() => setDrawerOpen(true)}
+            aria-label="فتح القائمة"
+            aria-expanded={drawerOpen}
+          >
+            <Icon name="menu" size={21} />
+          </button>
+          <span className="topbar-title">
+            {effectivePage ? NAMES[effectivePage] : 'Campus Desk'}
+          </span>
+          <span className="avatar avatar-sm" title={user.full_name} aria-hidden="true">
+            {initials(user.full_name)}
+          </span>
+        </header>
+
+        <main tabIndex={-1}>
+          {!effectivePage ? (
+            <div className="state-box">
+              <span className="state-icon">
+                <Icon name="lock" size={22} />
+              </span>
+              <strong>مفيش صلاحيات عرض متاحة</strong>
+              <span>حسابك مش متفعّل عليه أي صلاحيات للعرض حالياً. كلّم الأدمن يضيفلك دور وصلاحيات.</span>
+            </div>
+          ) : effectivePage === 'dashboard' ? (
+            <Dashboard key={pageKey} connKey={connKey} />
+          ) : effectivePage === 'enrollments' ? (
+            <EnrollmentsPage key={pageKey} notify={notify} />
+          ) : effectivePage === ADMIN_ROUTE ? (
+            <AdminPage key={pageKey} notify={notify} />
+          ) : (
+            <ResourcePage key={pageKey} name={effectivePage} notify={notify} />
+          )}
+        </main>
+      </div>
+
+      <div id="toast" role="status" aria-live="polite" className={toastClass}>
+        {toast && (
+          <>
+            <Icon name={toast.isErr ? 'alert' : 'check'} size={17} />
+            <span>{toast.msg}</span>
+          </>
+        )}
+      </div>
+    </div>
+  )
+}
+
