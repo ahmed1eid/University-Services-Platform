@@ -100,3 +100,31 @@ export default function App() {
     }
   }, [user, effectivePage])
 
+  const notify = useCallback((msg, isErr = false) => {
+    setToast({ msg, isErr })
+    if (timer.current) clearTimeout(timer.current)
+    timer.current = setTimeout(() => setToast(null), 3500)
+  }, [])
+
+  if (loading) {
+    return (
+      <div className="boot-screen">
+        <div className="brand-mark">
+          <Icon name="shield" size={26} />
+        </div>
+        <span className="spinner" aria-hidden="true" />
+        <p>جاري التحقق من الجلسة...</p>
+      </div>
+    )
+  }
+
+  if (!user) {
+    return <LoginPage />
+  }
+
+  const pageKey = `${effectivePage}-${connKey}`
+  const toastClass = toast ? `show${toast.isErr ? ' err' : ''}` : ''
+
+  return (
+    <div className="app">
+
