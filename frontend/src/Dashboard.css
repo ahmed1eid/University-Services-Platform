@@ -262,3 +262,49 @@
   place-items: center;
   padding: 6px 0 14px;
 }
+.gpa-ring {
+  display: grid;
+  place-items: center;
+  width: 162px;
+  height: 162px;
+  border-radius: 50%;
+  animation: ringIn 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+
+.gpa-ring-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 1px;
+  width: 124px;
+  height: 124px;
+  background: var(--surface);
+  border-radius: 50%;
+  box-shadow: inset 0 0 0 1px var(--border);
+}
+
+.average-gpa {
+  font-size: 1.9rem;
+  font-weight: 800;
+  line-height: 1.15;
+  letter-spacing: -0.01em;
+}
+
+.gpa-scale {
+  color: var(--muted);
+  font-size: 0.7rem;
+  font-weight: 600;
+}
+
+.gpa-note {
+  margin: 0;
+  color: var(--muted);
+  font-size: 0.78rem;
+  line-height: 1.8;
+  text-align: center;
+}
+
+.gpa-note strong {
+  color: var(--text);
+}
