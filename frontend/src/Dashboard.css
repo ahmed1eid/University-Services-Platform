@@ -88,3 +88,8 @@
 .stat-card:nth-child(6) {
   animation-delay: 0.2s;
 }
+.stat-card:hover {
+  border-color: var(--border-strong);
+  box-shadow: var(--shadow-md);
+  transform: translateY(-3px);
+}
