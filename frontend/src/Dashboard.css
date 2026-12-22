@@ -204,3 +204,9 @@
   margin-bottom: 7px;
   font-size: 0.84rem;
 }
+.dept-name {
+  overflow: hidden;
+  font-weight: 700;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
