@@ -179,3 +179,6 @@
   font-size: 0.98rem;
   font-weight: 800;
 }
+.panel-head h3 svg {
+  color: var(--primary);
+}
