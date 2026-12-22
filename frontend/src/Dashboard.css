@@ -196,3 +196,11 @@
   flex-direction: column;
   gap: 14px;
 }
+.dept-row-head {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  margin-bottom: 7px;
+  font-size: 0.84rem;
+}
