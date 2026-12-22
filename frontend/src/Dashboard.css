@@ -142,3 +142,9 @@
   line-height: 1.45;
   overflow-wrap: anywhere;
 }
+.stat-value {
+  font-size: 1.5rem;
+  font-weight: 800;
+  line-height: 1.25;
+  letter-spacing: -0.01em;
+}
