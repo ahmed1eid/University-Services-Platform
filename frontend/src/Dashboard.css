@@ -101,3 +101,12 @@
   height: 44px;
   border-radius: 13px;
 }
+.tone-indigo .stat-icon {
+  color: #6366f1;
+  background: rgba(99, 102, 241, 0.13);
+}
+
+.tone-violet .stat-icon {
+  color: #8b5cf6;
+  background: rgba(139, 92, 246, 0.13);
+}
