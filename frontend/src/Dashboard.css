@@ -128,3 +128,10 @@
   color: #f43f5e;
   background: rgba(244, 63, 94, 0.13);
 }
+.stat-info {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 1px;
+  min-width: 0;
+}
