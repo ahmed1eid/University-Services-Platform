@@ -182,3 +182,12 @@
 .panel-head h3 svg {
   color: var(--primary);
 }
+.panel-badge {
+  padding: 3px 10px;
+  color: var(--muted);
+  font-size: 0.72rem;
+  font-weight: 700;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 999px;
+}
