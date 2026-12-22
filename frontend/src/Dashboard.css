@@ -240,3 +240,25 @@
   transform-origin: right center;
   animation: growBar 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) both;
 }
+.panel-empty {
+  padding: 26px 14px;
+  color: var(--muted);
+  font-size: 0.85rem;
+  text-align: center;
+  background: var(--surface-2);
+  border-radius: 12px;
+}
+
+/* GPA ring ---------------------------------------------------------------- */
+
+.gpa-panel {
+  display: flex;
+  flex-direction: column;
+}
+
+.gpa-ring-wrap {
+  display: grid;
+  flex: 1;
+  place-items: center;
+  padding: 6px 0 14px;
+}
