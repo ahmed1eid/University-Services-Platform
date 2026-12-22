@@ -388,3 +388,55 @@
   color: var(--primary);
   transform: translateX(-3px);
 }
+/* Error + skeleton -------------------------------------------------------- */
+
+.dashboard-error {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-height: 50vh;
+}
+
+.dashboard-error .state-box {
+  width: min(440px, 100%);
+  background: var(--surface);
+  border-style: solid;
+}
+
+.dashboard-error .state-icon {
+  color: var(--danger);
+  background: var(--danger-soft);
+}
+
+.skeleton {
+  background: linear-gradient(
+    90deg,
+    var(--surface-2) 25%,
+    var(--surface-3) 37%,
+    var(--surface-2) 63%
+  );
+  background-size: 400% 100%;
+  border-radius: 12px;
+  animation: shimmer 1.4s ease infinite;
+}
+
+.skeleton-title {
+  width: 210px;
+  height: 28px;
+}
+
+.skeleton-subtitle {
+  width: min(360px, 70%);
+  height: 14px;
+  margin-top: 10px;
+}
+
+.skeleton-card {
+  height: 76px;
+  border: 1px solid var(--border);
+}
+
+.skeleton-panel {
+  height: 280px;
+  border: 1px solid var(--border);
+}
