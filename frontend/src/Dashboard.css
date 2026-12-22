@@ -49,3 +49,10 @@
   box-shadow: 0 0 0 4px var(--success-soft);
   animation: pulse 1.9s ease-in-out infinite;
 }
+/* Stats cards ------------------------------------------------------------- */
+
+.stats-grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 12px;
+}
