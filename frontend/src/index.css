@@ -826,3 +826,249 @@ main {
   background: var(--danger-soft);
   border-color: transparent;
 }
+/* --------------------------------------------------------------------------
+   Modal dialogs (custom overlay + native <dialog>)
+   -------------------------------------------------------------------------- */
+
+.modal-backdrop,
+.form-overlay,
+.details-overlay {
+  position: fixed;
+  inset: 0;
+  z-index: 80;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  padding: 18px;
+  overflow-y: auto;
+  background: rgba(2, 6, 23, 0.56);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+  animation: fadeIn 0.16s ease;
+}
+
+.modal-card {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  width: min(480px, 100%);
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 22px;
+  overflow-y: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+  animation: popIn 0.18s ease;
+}
+
+.modal-card.wide {
+  width: min(680px, 100%);
+}
+
+.modal-head {
+  display: flex;
+  align-items: flex-start;
+  justify-content: space-between;
+  gap: 12px;
+}
+
+.modal-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.modal-icon {
+  display: grid;
+  place-items: center;
+  flex: none;
+  width: 38px;
+  height: 38px;
+  color: var(--primary);
+  background: var(--primary-soft);
+  border-radius: 11px;
+}
+
+.modal-title h3 {
+  margin: 0;
+  font-size: 1.05rem;
+  font-weight: 800;
+  line-height: 1.5;
+}
+
+.modal-actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: 10px;
+  margin-top: 4px;
+}
+
+dialog.modal-dialog {
+  width: min(480px, calc(100vw - 32px));
+  max-height: 92vh;
+  max-height: 92dvh;
+  padding: 0;
+  overflow: auto;
+  color: var(--text);
+  background: var(--surface);
+  border: 0;
+  border-radius: 18px;
+  box-shadow: var(--shadow-lg);
+}
+
+dialog.modal-dialog::backdrop {
+  background: rgba(2, 6, 23, 0.56);
+  -webkit-backdrop-filter: blur(4px);
+  backdrop-filter: blur(4px);
+}
+
+dialog.modal-dialog[open] {
+  animation: popIn 0.18s ease;
+}
+
+.modal-form {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  padding: 22px;
+}
+
+.field {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  color: var(--text);
+  font-size: 0.83rem;
+  font-weight: 600;
+}
+
+.field input,
+.field select {
+  font-weight: 500;
+}
+
+.field .hint-box {
+  font-weight: 500;
+}
+
+.input-wrap {
+  position: relative;
+  display: flex;
+  align-items: center;
+}
+
+.input-wrap > svg {
+  position: absolute;
+  top: 50%;
+  right: 12px;
+  color: var(--muted);
+  pointer-events: none;
+  transform: translateY(-50%);
+}
+
+.input-wrap > input {
+  padding-right: 38px;
+}
+
+.input-wrap.has-toggle > input {
+  padding-left: 44px;
+}
+
+.input-wrap .pw-toggle {
+  position: absolute;
+  top: 50%;
+  left: 4px;
+  width: 34px;
+  height: 34px;
+  transform: translateY(-50%);
+}
+
+.form-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  padding: 10px 14px;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+  list-style: none;
+  background: var(--danger-soft);
+  border-radius: 11px;
+}
+
+.form-errors:empty {
+  display: none;
+}
+
+.alert-error {
+  padding: 10px 13px;
+  margin: 0;
+  color: var(--danger);
+  font-size: 0.82rem;
+  font-weight: 500;
+  line-height: 1.6;
+  background: var(--danger-soft);
+  border-radius: 11px;
+}
+
+.hint-box {
+  display: block;
+  margin: 2px 0 0;
+  color: var(--muted);
+  font-size: 0.76rem;
+  font-weight: 500;
+  line-height: 1.6;
+}
+
+.check-field {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  color: var(--text);
+  font-size: 0.86rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.check-grid {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 8px 12px;
+  max-height: 250px;
+  padding: 10px;
+  margin-top: 2px;
+  overflow-y: auto;
+  background: var(--surface-2);
+  border: 1px solid var(--border);
+  border-radius: 12px;
+}
+
+.check-grid label {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  min-width: 0;
+  font-size: 0.82rem;
+  font-weight: 500;
+  cursor: pointer;
+}
+
+.check-grid label input {
+  margin-top: 3px;
+}
+
+.check-grid small {
+  display: block;
+  color: var(--muted);
+  font-size: 0.72rem;
+}
+
+.check-grid code {
+  font-size: 0.74rem;
+}
