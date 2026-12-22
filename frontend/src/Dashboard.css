@@ -191,3 +191,8 @@
   border: 1px solid var(--border);
   border-radius: 999px;
 }
+.dept-list {
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
