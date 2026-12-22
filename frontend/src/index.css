@@ -1898,3 +1898,115 @@ dialog.modal-dialog[open] {
     padding: 24px 24px 28px;
   }
 }
+@media (max-width: 760px) {
+  .table-wrap {
+    overflow: visible;
+    background: transparent;
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+  }
+
+  .data-table,
+  .data-table tbody,
+  .data-table tr,
+  .data-table td {
+    display: block;
+    width: 100%;
+  }
+
+  .data-table thead {
+    display: none;
+  }
+
+  .data-table tr {
+    padding: 12px 14px;
+    margin-bottom: 10px;
+    background: var(--surface);
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    box-shadow: var(--shadow-sm);
+  }
+
+  .data-table tbody tr:hover {
+    background: var(--surface);
+  }
+
+  .data-table td {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    gap: 4px 10px;
+    padding: 5px 0;
+    font-size: 0.86rem;
+    text-align: start;
+    white-space: normal;
+    border: 0;
+  }
+
+  .data-table td::before {
+    content: attr(data-label);
+    flex: 0 0 94px;
+    color: var(--muted);
+    font-size: 0.74rem;
+    font-weight: 600;
+    line-height: 1.8;
+  }
+
+  .data-table td[data-label='']::before {
+    display: none;
+  }
+
+  .data-table td.actions {
+    width: 100%;
+    padding-top: 9px;
+    margin-top: 5px;
+    border-top: 1px dashed var(--border);
+  }
+
+  .data-table td.actions::before {
+    display: none;
+  }
+
+  .data-table td.actions .row-actions {
+    flex-wrap: wrap;
+    justify-content: flex-start;
+  }
+
+  .data-table .chips {
+    flex: 1 1 120px;
+  }
+
+  .data-table .chip {
+    white-space: normal;
+    overflow-wrap: anywhere;
+  }
+}
+
+@media (max-width: 680px) {
+  .page-head {
+    align-items: flex-start;
+    margin-bottom: 16px;
+  }
+
+  .page-actions {
+    width: 100%;
+  }
+
+  .toolbar {
+    width: 100%;
+  }
+
+  .search-box {
+    flex: 1 1 100%;
+    max-width: none;
+  }
+
+  .toolbar select {
+    flex: 1 1 130px;
+  }
+
+  .toolbar .btn {
+    flex: 0 0 auto;
+  }
+}
