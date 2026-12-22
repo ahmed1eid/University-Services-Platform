@@ -171,3 +171,11 @@
   gap: 8px;
   margin-bottom: 16px;
 }
+.panel-head h3 {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  margin: 0;
+  font-size: 0.98rem;
+  font-weight: 800;
+}
