@@ -154,3 +154,12 @@
   gap: 14px;
   align-items: stretch;
 }
+.panel {
+  min-width: 0;
+  padding: 18px;
+  background: var(--surface);
+  border: 1px solid var(--border);
+  border-radius: var(--radius-xl);
+  box-shadow: var(--shadow-sm);
+  animation: cardIn 0.45s ease both;
+}
