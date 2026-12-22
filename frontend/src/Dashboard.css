@@ -110,3 +110,12 @@
   color: #8b5cf6;
   background: rgba(139, 92, 246, 0.13);
 }
+.tone-emerald .stat-icon {
+  color: #10b981;
+  background: rgba(16, 185, 129, 0.13);
+}
+
+.tone-amber .stat-icon {
+  color: #f59e0b;
+  background: rgba(245, 158, 11, 0.14);
+}
