@@ -32,7 +32,6 @@
     position: relative;
     z-index: 0;
   }
-}
 
   .framework,
   .vite {
@@ -55,3 +54,4 @@
     transform: perspective(2000px) rotateZ(300deg) rotateX(40deg) rotateY(39deg)
       scale(0.8);
   }
+}
