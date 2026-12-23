@@ -7,6 +7,7 @@ interface UserRow extends Omit<User, 'roles'> {
   roles: RoleSummary[] | string;
 }
 
+
 const USER_SELECT = `
   SELECT
     u.id,

@@ -42,6 +42,7 @@ function parseJsonArray<T>(value: T[] | string | null | undefined): T[] {
   return [];
 }
 
+
 function toRecord(row: AuthRow): AuthUserRecord {
   return {
     id: row.id,
