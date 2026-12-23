@@ -129,6 +129,77 @@ The application supports configurable roles and permissions. The
 following are typical actors/use cases for the platform; exact access is
 determined by the permissions assigned to each account.
 
+
+Backend Features and Contributions
+
+The backend includes dedicated modules for doctor management, course management, department management, role management, and permission management.
+
+Doctor Management
+
+* Create, retrieve, update, and delete doctor records.
+* Manage doctor information through dedicated backend operations.
+* Organize doctor-related data using the repository and service layers.
+* Validate incoming doctor data.
+* Support the relationships between doctors and other relevant entities.
+
+Course Management
+
+* Create, retrieve, update, and delete course records.
+* Manage course information through dedicated backend operations.
+* Organize course-related data and database interactions.
+* Validate course data and supported operations.
+* Maintain the relationships between courses and other relevant entities.
+
+Department Management
+
+* Create, retrieve, update, and delete department records.
+* Manage department information through dedicated backend operations.
+* Organize department-related database operations.
+* Validate department data.
+* Maintain department relationships with other modules.
+
+Role Management
+
+* Manage application roles through dedicated backend operations.
+* Create, retrieve, update, and delete role records.
+* Organize role-related business logic and database interactions.
+* Support role-based access management.
+
+Permission Management
+
+* Manage application permissions.
+* Organize permission-related operations.
+* Define and maintain permission constants.
+* Support permission-based access control.
+
+Shared Backend Utilities
+
+* Implement shared CRUD utilities for reusable database operations.
+* Configure the database connection.
+* Implement shared error-handling utilities.
+* Implement shared HTTP utilities.
+* Implement shared validation utilities.
+* Provide reusable functionality to reduce code duplication across backend modules.
+
+Authorization and Access Control
+
+* Implement role-based authorization middleware.
+* Implement permission-based authorization middleware.
+* Define shared permission constants.
+* Check user roles and permissions before allowing access to protected routes.
+
+Backend Structure and Verification
+
+These features are organized using a modular backend architecture, separating API routes, controllers, services, repositories, and TypeScript types.
+
+The backend also includes shared utilities for database operations, validation, HTTP handling, and error handling.
+
+Automated tests cover the relevant modules and shared utilities. TypeScript type checking and backend tests are available through the backend npm scripts.
+
+The backend application and server entry points are configured separately to organize application setup and server execution.
+
+For exact endpoint paths, request bodies, query parameters, response details, and supported operations, see the REST API Documentation.
+
   -----------------------------------------------------------------------
   Actor / Role                        Main Responsibilities
   ----------------------------------- -----------------------------------
