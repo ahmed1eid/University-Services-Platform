@@ -17,6 +17,7 @@ enrollmentsRouter.delete(
   requirePermission('enrollments:delete'),
   deleteEnrollment,
 );
+
 studentCoursesRouter.get(
   '/:studentId/courses',
   requirePermission(['students:read', 'enrollments:read']),
