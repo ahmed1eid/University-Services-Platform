@@ -14,6 +14,7 @@ export const requireAuth = asyncHandler(
 
     const user = await authService.findActiveUser(sessionUser.id);
 
+
     if (!user) {
       await new Promise<void>((resolve) => {
         request.session.destroy(() => resolve());

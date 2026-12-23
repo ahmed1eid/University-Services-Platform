@@ -31,6 +31,7 @@ async function main(): Promise<void> {
     [ADMIN_ROLE_NAME, 'System administrator with full access to every permission.'],
   );
 
+
   // The admin role always holds every permission, including custom ones.
   await query(
     `INSERT INTO role_permissions (role_id, permission_id)
