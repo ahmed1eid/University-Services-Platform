@@ -1076,6 +1076,23 @@ should not be assumed to be permitted.
 **Ahmed Eid**
 
 -   GitHub: [@ahmed1eid](https://github.com/ahmed1eid)
+
+**Ahmed Usama Tiba**
+
+-   GitHub: [@ahmedtiba-nu](https://github.com/ahmedtiba-nu)
+
+**Khadja**
+
+-   GitHub: [@khad1jaa](https://github.com/khad1jaa)
+
+**Nada Ayman**
+
+-   GitHub: [@Nadaayman1](https://github.com/Nadaayman1)
+
+**Zeinab Abdelghaffer**
+
+-   GitHub: [@zeinababdelghaffer-creator](https://github.com/zeinababdelghaffer-creator)
+
 -   Project: [University Services
     Platform](https://github.com/ahmed1eid/University-Services-Platform)
 
