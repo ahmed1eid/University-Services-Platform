@@ -9,6 +9,7 @@ import {
   remove,
 } from '../../../src/services/enrollments.service';
 
+
 vi.mock('../../../src/modules/shared/CRUDS', () => ({
   existsById: vi.fn(),
 }));
