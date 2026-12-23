@@ -26,6 +26,7 @@ function parseRoleIds(value: unknown): number[] | undefined {
   return [...new Set(ids)];
 }
 
+
 async function assertRolesExist(roleIds: number[]): Promise<void> {
   if (roleIds.length === 0) return;
   const found = await rolesRepository.findByIds(roleIds);
