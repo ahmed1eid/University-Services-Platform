@@ -8,6 +8,7 @@ export interface RoleSummary {
   name: string;
 }
 
+
 export interface AuthUser {
   id: number;
   full_name: string;

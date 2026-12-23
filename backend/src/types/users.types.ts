@@ -21,6 +21,7 @@ export interface CreateUserData {
   role_ids: number[];
 }
 
+
 export interface UpdateUserData {
   full_name?: string;
   email?: string;
