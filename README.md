@@ -84,6 +84,45 @@ role-based access control (RBAC) with granular permissions.
 -   Defined deletion behavior for dependent records.
 -   Validation of unique fields and academic values at the API level.
 
+## Backend Features and Contributions
+
+The backend includes dedicated modules for student records, course enrollments,
+and teaching assistant management.
+
+### Student Management
+
+- Create, retrieve, update, and delete student records.
+- Retrieve student academic information, including GPA and total GPA.
+- Filter student records by department and academic level.
+- Search student records using the supported search parameter.
+- Validate student identifiers and maintain relationships with departments.
+
+### Course Enrollments
+
+- Enroll a student in a course.
+- Remove a student's course enrollment.
+- Retrieve the courses associated with a student.
+- Retrieve the students enrolled in a course.
+- Use the student-course relationship to keep enrollment data organized.
+
+### Teaching Assistant Management
+
+- Create, retrieve, update, and delete teaching assistant records.
+- Associate teaching assistants with courses.
+- Retrieve teaching assistants using the supported course filter.
+- Support the course relationship while allowing an assistant's course
+  assignment to be nullable where applicable.
+
+### Backend Structure and Verification
+
+These features are organized in the backend's modular structure, separating
+API routes, controllers, repositories, and TypeScript types. Automated
+backend tests cover the relevant controllers and data-access logic, and
+TypeScript type checking is available through the backend npm scripts.
+
+For exact endpoint paths, request bodies, query parameters, and response
+details, see the [REST API Documentation](./university_api_documentation.md).
+
 ## User Roles
 
 The application supports configurable roles and permissions. The
