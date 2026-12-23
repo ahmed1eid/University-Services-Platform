@@ -23,6 +23,7 @@ export const updateUser = asyncHandler(async (request, response) => {
   response.json(user);
 });
 
+
 export const deleteUser = asyncHandler(async (request, response) => {
   await service.remove(parsePathId(request.params.id, 'id'), request.currentUser?.id);
   response.status(204).send();

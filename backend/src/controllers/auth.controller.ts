@@ -25,6 +25,7 @@ export const login = asyncHandler(async (request, response) => {
   response.json(user);
 });
 
+
 export const logout = asyncHandler(async (request, response) => {
   if (request.session) {
     await new Promise<void>((resolve, reject) => {
