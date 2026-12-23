@@ -10,6 +10,7 @@ import { requirePermission } from '../middlewares/requirePermission.js';
 
 const usersRouter = Router();
 
+
 usersRouter.get('/', requirePermission('users:read'), listUsers);
 usersRouter.get('/:id', requirePermission('users:read'), getUser);
 usersRouter.post('/', requirePermission('users:create'), createUser);
