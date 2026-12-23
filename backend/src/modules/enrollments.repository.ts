@@ -14,6 +14,8 @@ export async function findStudentCourses(studentId: number): Promise<EnrolledCou
   return result.rows;
 }
 
+
+
 export async function findCourseStudents(courseId: number): Promise<EnrolledStudent[]> {
   const result = await query<EnrolledStudent>(
     `SELECT s.id, s.full_name, s.student_code, s.email, s.level, s.department_id
