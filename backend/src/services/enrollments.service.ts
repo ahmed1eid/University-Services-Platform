@@ -17,6 +17,8 @@ export async function getCourseStudents(courseId: number) {
   return repository.findCourseStudents(courseId);
 }
 
+
+
 export async function create(input: unknown) {
   const body = bodyRecord(input);
   onlyKeys(body, ['student_id', 'course_id']);
