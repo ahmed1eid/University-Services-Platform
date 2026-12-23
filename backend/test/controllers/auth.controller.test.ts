@@ -13,6 +13,7 @@ vi.mock('../../src/services/auth.service', () => ({
 
 const mockedService = vi.mocked(service);
 
+
 const flush = () => new Promise((resolve) => setTimeout(resolve, 0));
 
 describe('Auth Controller', () => {

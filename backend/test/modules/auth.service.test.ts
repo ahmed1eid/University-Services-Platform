@@ -11,6 +11,7 @@ vi.mock('../../src/modules/auth.repository', () => ({
 
 const mockedRepository = vi.mocked(repository);
 
+
 const PASSWORD = 'Admin@12345';
 
 function makeRecord(overrides: Partial<AuthUserRecord> = {}): AuthUserRecord {

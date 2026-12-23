@@ -4,6 +4,7 @@ import * as repository from '../../src/modules/users.repository';
 import * as authService from '../../src/services/auth.service';
 import * as service from '../../src/services/users.service';
 
+
 vi.mock('../../src/modules/users.repository', () => ({
   findAll: vi.fn(),
   findById: vi.fn(),
