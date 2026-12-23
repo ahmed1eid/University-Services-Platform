@@ -13,6 +13,8 @@ export const deleteEnrollment = asyncHandler(async (request, response) => {
   response.status(204).send();
 });
 
+
+
 export const getStudentCourses = asyncHandler(async (request, response) => {
   const studentId = parsePathId(request.params.studentId, 'studentId');
   response.json(await service.getStudentCourses(studentId));
