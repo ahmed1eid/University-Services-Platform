@@ -1,5 +1,6 @@
 import 'dotenv/config';
 import { readFile } from 'node:fs/promises';
+import path from 'node:path';
 import bcrypt from 'bcryptjs';
 import pool, { query } from '../config/db.js';
 import {
@@ -11,7 +12,8 @@ import {
 import { DEFAULT_PERMISSIONS } from '../constants/permissions.js';
 
 async function main(): Promise<void> {
-  const schemaPath = new URL('../../../DB/auth_schema.sql', import.meta.url);
+  // إذا كان seed-auth.ts داخل backend/src/scripts فالمسار النسبي لـ DB/auth_schema.sql من جذر المشروع هو:
+  const schemaPath = path.resolve(process.cwd(), 'DB', 'auth_schema.sql');
   const schema = await readFile(schemaPath, 'utf8');
   await pool.query(schema);
 
