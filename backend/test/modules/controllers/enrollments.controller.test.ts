@@ -9,6 +9,7 @@ import {
   getCourseStudents,
 } from '../../../src/controllers/enrollments.controller';
 
+
 vi.mock('../../../src/services/enrollments.service', () => ({
   create: vi.fn(),
   remove: vi.fn(),
