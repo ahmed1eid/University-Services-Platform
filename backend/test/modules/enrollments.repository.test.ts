@@ -8,6 +8,7 @@ import {
   remove,
 } from '../../src/modules/enrollments.repository';
 
+
 vi.mock('../../src/config/db', () => ({
   query: vi.fn(),
 }));
